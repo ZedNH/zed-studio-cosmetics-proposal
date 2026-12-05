@@ -7,6 +7,7 @@ import {
   FileText,
   Sparkles,
   Globe,
+  Printer,
 } from 'lucide-react';
 import {
   AGENCY_INFO,
@@ -20,6 +21,7 @@ import {
 import ExperienceShowcaseSection from './components/InteractiveSimulators';
 import ScopeBuilderSection from './components/ScopeBuilderSection';
 import ItemVisual from './components/ItemVisuals';
+import PrintQuotation from './components/PrintQuotation';
 
 export default function App() {
   const [lang, setLang] = useState('en'); // 'en' | 'bn'
@@ -30,6 +32,8 @@ export default function App() {
   ]);
   const [expandAll, setExpandAll] = useState(false);
   const [selectedAddons, setSelectedAddons] = useState([]);
+  const [clientName, setClientName] = useState('');
+  const [brandNote, setBrandNote] = useState('');
 
   const copy = UI_COPY[lang];
 
@@ -92,6 +96,19 @@ export default function App() {
             </div>
           </a>
 
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Save / Print PDF */}
+          <button
+            type="button"
+            onClick={() => window.print()}
+            aria-label={lang === 'bn' ? 'পিডিএফ সেভ করুন' : 'Save as PDF'}
+            className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full bg-white/[0.07] hover:bg-[#FFC800] hover:text-[#09090C] border border-white/12 text-xs font-semibold text-white transition cursor-pointer"
+          >
+            <Printer className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:inline">
+              {lang === 'bn' ? 'পিডিএফ' : 'Save PDF'}
+            </span>
+          </button>
           {/* Clean Bilingual Switcher (English / বাংলা) */}
           <div
             role="group"
@@ -120,6 +137,7 @@ export default function App() {
             >
               বাংলা
             </button>
+          </div>
           </div>
         </div>
       </header>
@@ -451,6 +469,10 @@ export default function App() {
         lang={lang}
         selectedAddons={selectedAddons}
         setSelectedAddons={setSelectedAddons}
+        clientName={clientName}
+        setClientName={setClientName}
+        brandNote={brandNote}
+        setBrandNote={setBrandNote}
       />
 
       {/* =====================================================================
@@ -478,65 +500,12 @@ export default function App() {
         </div>
       </footer>
 
-      {/* =====================================================================
-          PRINT-READY OFFICIAL QUOTATION SHEET (WHEN SAVING PDF / PRINTING)
-      ===================================================================== */}
-      <div className="hidden print-only p-10 text-black bg-white">
-        <div className="flex items-center justify-between border-b-2 border-black pb-6 mb-6">
-          <div className="flex items-center gap-4">
-            <img
-              src={`${import.meta.env.BASE_URL}zed-logo.png`}
-              alt="ZED Studio"
-              className="w-14 h-14 object-contain"
-            />
-            <div>
-              <h1 className="text-2xl font-bold tracking-wider">ZED STUDIO</h1>
-              <p className="text-xs text-gray-600">
-                Project Proposal & Official Quotation — Cosmetics Brand Launching
-              </p>
-            </div>
-          </div>
-          <div className="text-right">
-            <div className="text-xs uppercase text-gray-500">Total Quotation</div>
-            <div className="text-2xl font-bold">
-              {formatBDT(totalInvestmentBDT, lang)}
-            </div>
-          </div>
-        </div>
-
-        <h2 className="text-lg font-bold mb-3">
-          Core Cosmetics Brand Launching Package ({formatBDT(40000, lang)})
-        </h2>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs mb-6">
-          {CORE_DELIVERABLES.map((d) => (
-            <div key={d.id} className="border-b border-gray-200 py-1 flex justify-between">
-              <span>
-                <strong>{d.number[lang]}.</strong> {d.title[lang]}
-              </span>
-              <span>✓</span>
-            </div>
-          ))}
-        </div>
-
-        {chosenAddonObjects.length > 0 && (
-          <>
-            <h2 className="text-lg font-bold mb-2">Selected Optional Services</h2>
-            <div className="space-y-1.5 text-xs mb-6">
-              {chosenAddonObjects.map((a) => (
-                <div key={a.id} className="flex justify-between border-b border-gray-200 py-1">
-                  <span>+ {a.title[lang]}</span>
-                  <span className="font-semibold">{formatBDT(a.priceBDT, lang)}</span>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-
-        <div className="mt-6 pt-4 border-t border-black text-xs flex justify-between">
-          <span>Delivery: 6 Weeks · 3 Revisions · 1-Year File Support</span>
-          <span>Prepared by ZED Studio</span>
-        </div>
-      </div>
+      <PrintQuotation
+        lang={lang}
+        selectedAddons={selectedAddons}
+        clientName={clientName}
+        brandNote={brandNote}
+      />
     </div>
   );
 }

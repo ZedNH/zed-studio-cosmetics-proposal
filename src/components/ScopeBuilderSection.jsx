@@ -25,10 +25,12 @@ export default function ScopeBuilderSection({
   lang,
   selectedAddons,
   setSelectedAddons,
+  clientName,
+  setClientName,
+  brandNote,
+  setBrandNote,
 }) {
   const [expandedAddon, setExpandedAddon] = useState(null);
-  const [clientName, setClientName] = useState('');
-  const [brandNote, setBrandNote] = useState('');
   const [copied, setCopied] = useState(false);
 
   const toggleAddon = (id) => {
