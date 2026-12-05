@@ -2,24 +2,29 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Check,
-  Plus,
   Sparkles,
   Copy,
   Printer,
   Send,
   ShieldCheck,
   Clock,
-  FileCheck2,
   ChevronDown,
   Layers,
+  ArrowDown,
 } from 'lucide-react';
 import {
   AGENCY_INFO,
   OPTIONAL_ADDONS,
   PACKAGE_PRESETS,
+  formatBDT,
+  toBnDigits,
 } from '../data/proposalData';
 
-export default function ScopeBuilderSection({ selectedAddons, setSelectedAddons }) {
+export default function ScopeBuilderSection({
+  lang,
+  selectedAddons,
+  setSelectedAddons,
+}) {
   const [expandedAddon, setExpandedAddon] = useState(null);
   const [clientName, setClientName] = useState('');
   const [brandNote, setBrandNote] = useState('');
@@ -29,10 +34,6 @@ export default function ScopeBuilderSection({ selectedAddons, setSelectedAddons 
     setSelectedAddons((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
-  };
-
-  const applyPreset = (addonIds) => {
-    setSelectedAddons(addonIds);
   };
 
   const activePresetId = PACKAGE_PRESETS.find(
@@ -48,31 +49,52 @@ export default function ScopeBuilderSection({ selectedAddons, setSelectedAddons 
   const addonsTotalBDT = chosenAddonObjects.reduce((sum, a) => sum + a.priceBDT, 0);
   const grandTotalBDT = AGENCY_INFO.basePriceBDT + addonsTotalBDT;
 
-  // Calculate timeline smartly (parallelized cap so it stays realistic)
   const extraWeeksRaw = chosenAddonObjects.reduce((sum, a) => sum + a.extraWeeks, 0);
-  const estimatedWeeks = AGENCY_INFO.deliveryWeeks + Math.min(4, Math.ceil(extraWeeksRaw * 0.65));
-
-  const formatBDT = (num) => `${num.toLocaleString('en-IN')} BDT`;
+  const estimatedWeeks =
+    AGENCY_INFO.deliveryWeeks + Math.min(4, Math.ceil(extraWeeksRaw * 0.65));
 
   const buildSummaryText = () => {
+    if (lang === 'bn') {
+      const addonLines =
+        chosenAddonObjects.length > 0
+          ? chosenAddonObjects
+              .map((a) => `  + ${a.title.bn} (${formatBDT(a.priceBDT, 'bn')})`)
+              .join('\n')
+          : '  • অতিরিক্ত মডিউল নেই (শুধুমাত্র ৪০,০০০ টাকার মূল প্যাকেজ)';
+
+      return [
+        `ZED STUDIO — কসমেটিকস ব্র্যান্ড লঞ্চিং প্রপোজাল ও কোটেশন`,
+        `ক্লায়েন্ট / ব্র্যান্ড: ${clientName.trim() || 'নতুন কসমেটিকস ব্র্যান্ড'}`,
+        `--------------------------------------------`,
+        `✓ মূল কসমেটিকস ব্র্যান্ড লঞ্চিং প্যাকেজ (২০টি ডেলিভারেবল): ৪০,০০০ টাকা`,
+        `নির্বাচিত অতিরিক্ত সার্ভিসসমূহ:`,
+        addonLines,
+        `--------------------------------------------`,
+        `মোট বাজেট: ${formatBDT(grandTotalBDT, 'bn')}`,
+        `সম্ভাব্য ডেলিভারি সময়: ${toBnDigits(estimatedWeeks)} সপ্তাহ`,
+        brandNote.trim() ? `নোট: ${brandNote.trim()}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+    }
+
     const addonLines =
       chosenAddonObjects.length > 0
         ? chosenAddonObjects
-            .map((a) => `  + ${a.title} (${formatBDT(a.priceBDT)})`)
+            .map((a) => `  + ${a.title.en} (${formatBDT(a.priceBDT, 'en')})`)
             .join('\n')
-        : '  • None selected (Core 40,000 BDT Suite only)';
+        : '  • None selected (Core 40,000 BDT Package only)';
 
     return [
-      `ZED STUDIO — COSMETICS BRAND LAUNCHING PROPOSAL`,
+      `ZED STUDIO — COSMETICS BRAND LAUNCHING QUOTATION`,
       `Client / Brand: ${clientName.trim() || 'Prospective Cosmetics Partner'}`,
       `--------------------------------------------`,
-      `✓ Core Cosmetics Brand Launching Suite (20 Deliverables): 40,000 BDT`,
+      `✓ Core Cosmetics Brand Launching Package (20 Deliverables): 40,000 BDT`,
       `Selected Optional Upgrades:`,
       addonLines,
       `--------------------------------------------`,
-      `TOTAL INVESTMENT: ${formatBDT(grandTotalBDT)}`,
+      `TOTAL INVESTMENT: ${formatBDT(grandTotalBDT, 'en')}`,
       `ESTIMATED TIMELINE: ${estimatedWeeks} Weeks`,
-      `TERMS: 50% Kickoff (${formatBDT(Math.round(grandTotalBDT * 0.5))}) · 30% Identity Milestone (${formatBDT(Math.round(grandTotalBDT * 0.3))}) · 20% Final Handover (${formatBDT(Math.round(grandTotalBDT * 0.2))})`,
       brandNote.trim() ? `Notes: ${brandNote.trim()}` : '',
     ]
       .filter(Boolean)
@@ -87,31 +109,48 @@ export default function ScopeBuilderSection({ selectedAddons, setSelectedAddons 
 
   const handleEmailApprove = () => {
     const subject = encodeURIComponent(
-      `Proposal Approval: Cosmetics Brand Launching — ${clientName.trim() || 'New Brand'} × ZED Studio`
+      `Quotation Selection: Cosmetics Brand Launching — ${clientName.trim() || 'New Brand'} × ZED Studio`
     );
     const body = encodeURIComponent(buildSummaryText());
     window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
   };
 
   return (
-    <section id="pricing" className="py-24 sm:py-32 bg-[#0A0A0D] text-white relative zed-grid-bg no-print">
+    <section
+      id="pricing"
+      className="py-20 sm:py-28 bg-[#F7F4EF] text-[#121216] relative zed-light-grid-bg no-print"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Heading */}
-        <div className="max-w-3xl mb-14">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFC800]/15 border border-[#FFC800]/30 text-[#FFC800] text-xs font-mono-code uppercase tracking-widest mb-4">
-            <Sparkles className="w-3.5 h-3.5" />
-            Tailored Options & Transparent Investment
+        {/* Section Header */}
+        <div className="max-w-3xl mb-10 sm:mb-14">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#111115] text-[#FFC800] text-xs font-mono-code uppercase tracking-wider mb-4">
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {lang === 'bn'
+                ? 'প্যাকেজ অপশন ও কাস্টম কোটেশন'
+                : 'Packages & Custom Quotation Builder'}
+            </span>
           </div>
-          <h2 className="font-editorial text-4xl sm:text-6xl font-medium tracking-tight text-white leading-[1.08]">
-            Start With Our <span className="italic text-[#FFC800]">40,000 BDT</span> Core Suite—Or Customize Your Launch.
+          <h2 className="font-editorial text-3xl sm:text-5xl lg:text-6xl text-[#111115] leading-[1.1]">
+            {lang === 'bn' ? (
+              <>
+                আমাদের <span className="text-[#9B7210]">৪০,০০০ টাকার</span> মূল প্যাকেজ—অথবা আপনার প্রয়োজনমতো সাজিয়ে নিন
+              </>
+            ) : (
+              <>
+                Start With Our <span className="italic">40,000 BDT</span> Core Quotation—Or Add Extra Options.
+              </>
+            )}
           </h2>
-          <p className="text-white/65 text-base sm:text-lg mt-4 leading-relaxed">
-            Choose a curated package preset below or toggle individual cosmetics expansion modules (Competitor Analysis, Packaging Dielines, 3D Renders, Social Launch Kits, or E-Commerce) to build your exact scope.
+          <p className="text-black/65 text-sm sm:text-lg mt-3 leading-relaxed">
+            {lang === 'bn'
+              ? 'নিচের যেকোনো রেডি প্যাকেজ বেছে নিন অথবা আপনার ব্র্যান্ডের প্রয়োজন অনুযায়ী প্যাকেজিং ডিজাইন, ৩ডি রেন্ডার, সোশ্যাল কিট বা ই-কমার্স ওয়েবসাইট যুক্ত করে বাজেট দেখে নিন।'
+              : 'Choose one of our 3 ready-made packages below, or toggle extra cosmetics options (Packaging Design, 3D Renders, Social Launch Kit, E-Commerce Website) to customize your exact quotation.'}
           </p>
         </div>
 
         {/* 3 Ready-Made Tier Presets */}
-        <div className="grid md:grid-cols-3 gap-5 mb-14">
+        <div className="grid md:grid-cols-3 gap-4 sm:gap-5 mb-12 sm:mb-16">
           {PACKAGE_PRESETS.map((preset) => {
             const presetTotal =
               AGENCY_INFO.basePriceBDT +
@@ -124,85 +163,117 @@ export default function ScopeBuilderSection({ selectedAddons, setSelectedAddons 
             return (
               <motion.div
                 key={preset.id}
-                whileHover={{ y: -4 }}
-                onClick={() => applyPreset(preset.addonIds)}
-                className={`rounded-3xl p-6 sm:p-7 border transition-all cursor-pointer flex flex-col justify-between relative ${
+                whileHover={{ y: -3 }}
+                onClick={() => setSelectedAddons(preset.addonIds)}
+                className={`rounded-3xl p-5 sm:p-7 border transition-all cursor-pointer flex flex-col justify-between ${
                   isCurrent
-                    ? 'bg-gradient-to-b from-[#FFC800]/16 to-[#14141A] border-[#FFC800] shadow-2xl shadow-[#FFC800]/10'
-                    : preset.highlight
-                    ? 'bg-[#14141B] border-white/20 hover:border-[#FFC800]/60'
-                    : 'bg-[#111116] border-white/10 hover:border-white/25'
+                    ? 'bg-[#111115] text-white border-[#111115] shadow-2xl ring-2 ring-[#FFC800]'
+                    : 'bg-white text-[#111115] border-black/12 hover:border-black/35 shadow-sm'
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
+                  <div className="flex items-center justify-between gap-2 mb-3">
                     <span
-                      className={`text-[11px] font-mono-code px-3 py-1 rounded-full ${
+                      className={`text-[11px] font-mono-code px-3 py-1 rounded-full font-semibold ${
                         preset.highlight
-                          ? 'bg-[#FFC800] text-[#0A0A0D] font-bold'
-                          : 'bg-white/10 text-white/75'
+                          ? 'bg-[#FFC800] text-[#09090C]'
+                          : isCurrent
+                          ? 'bg-white/15 text-white'
+                          : 'bg-black/6 text-black/70'
                       }`}
                     >
-                      {preset.badge}
+                      {preset.badge[lang]}
                     </span>
                     {isCurrent && (
-                      <span className="text-xs font-mono-code text-[#FFC800] flex items-center gap-1">
-                        <Check className="w-3.5 h-3.5" /> Active
+                      <span className="text-xs font-mono-code text-[#FFC800] font-semibold flex items-center gap-1">
+                        <Check className="w-3.5 h-3.5" />
+                        {lang === 'bn' ? 'নির্বাচিত' : 'Selected'}
                       </span>
                     )}
                   </div>
 
-                  <h3 className="font-editorial text-3xl text-white">{preset.name}</h3>
-                  <div className="text-xs font-mono-code text-white/50 mt-0.5">{preset.subtitle}</div>
+                  <h3 className="font-editorial text-2xl sm:text-3xl font-semibold">
+                    {preset.name[lang]}
+                  </h3>
+                  <div
+                    className={`text-xs font-mono-code mt-0.5 ${
+                      isCurrent ? 'text-white/60' : 'text-black/50'
+                    }`}
+                  >
+                    {preset.subtitle[lang]}
+                  </div>
 
-                  <div className="mt-5 pb-5 border-b border-white/10">
-                    <div className="text-3xl sm:text-4xl font-bold tracking-tight text-white font-mono-code">
-                      {formatBDT(presetTotal)}
-                    </div>
-                    <div className="text-xs text-white/50 mt-1">
-                      Includes 20 Core Deliverables{' '}
-                      {preset.addonIds.length > 0 ? `+ ${preset.addonIds.length} Expansion Modules` : ''}
+                  <div
+                    className={`mt-4 pb-4 border-b ${
+                      isCurrent ? 'border-white/12' : 'border-black/10'
+                    }`}
+                  >
+                    <div
+                      className={`text-2xl sm:text-3xl font-bold font-mono-code ${
+                        isCurrent ? 'text-[#FFC800]' : 'text-[#111115]'
+                      }`}
+                    >
+                      {formatBDT(presetTotal, lang)}
                     </div>
                   </div>
 
-                  <p className="text-sm text-white/70 mt-4 leading-relaxed">{preset.description}</p>
+                  <p
+                    className={`text-xs sm:text-sm mt-3.5 leading-relaxed ${
+                      isCurrent ? 'text-white/75' : 'text-black/68'
+                    }`}
+                  >
+                    {preset.description[lang]}
+                  </p>
                 </div>
 
                 <button
                   type="button"
-                  className={`mt-6 w-full py-3 rounded-xl text-xs font-mono-code uppercase tracking-wider font-semibold transition cursor-pointer ${
+                  className={`mt-5 w-full py-3 rounded-xl text-xs font-mono-code uppercase tracking-wider font-bold transition cursor-pointer ${
                     isCurrent
-                      ? 'bg-[#FFC800] text-[#0A0A0D]'
-                      : 'bg-white/8 text-white hover:bg-white/15'
+                      ? 'bg-[#FFC800] text-[#09090C]'
+                      : 'bg-[#F3EFE7] text-[#111115] hover:bg-[#111115] hover:text-white'
                   }`}
                 >
-                  {isCurrent ? '✓ Currently Selected' : `Select ${preset.name}`}
+                  {isCurrent
+                    ? lang === 'bn'
+                      ? '✓ নির্বাচিত প্যাকেজ'
+                      : '✓ Active Package'
+                    : lang === 'bn'
+                    ? 'এই প্যাকেজটি বেছে নিন'
+                    : 'Choose This Package'}
                 </button>
               </motion.div>
             );
           })}
         </div>
 
-        {/* Main Interactive Add-On Customizer + Sticky Quotation Summary */}
+        {/* Add-On Modules + Live Quotation Summary */}
         <div className="grid lg:grid-cols-12 gap-8 items-start">
-          {/* Left 7 Columns: Optional Add-On Modules */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="flex items-center justify-between pb-2">
+          {/* Left 7 Cols: Optional Add-Ons */}
+          <div className="lg:col-span-7 space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
               <div>
-                <h3 className="text-xl font-semibold text-white flex items-center gap-2">
-                  <Layers className="w-5 h-5 text-[#FFC800]" />
-                  Optional Cosmetics Expansion Modules
+                <h3 className="text-lg sm:text-xl font-bold text-[#111115] flex items-center gap-2">
+                  <Layers className="w-5 h-5 text-[#111115]" />
+                  <span>
+                    {lang === 'bn'
+                      ? 'অতিরিক্ত অপশনাল সার্ভিসসমূহ (চাইলে যুক্ত করুন)'
+                      : 'Optional Add-On Services (Select Any)'}
+                  </span>
                 </h3>
-                <p className="text-xs text-white/55 mt-0.5">
-                  Toggle any additional services you want ZED Studio to include alongside your core 40,000 BDT package.
+                <p className="text-xs text-black/55 mt-0.5">
+                  {lang === 'bn'
+                    ? 'আপনার মূল ৪০,০০০ টাকার প্যাকেজের সাথে প্রয়োজন অনুযায়ী যেকোনো অপশন যুক্ত বা বাদ দিতে পারেন।'
+                    : 'Customize your proposal by toggling extra services alongside your core 40,000 BDT package.'}
                 </p>
               </div>
               {selectedAddons.length > 0 && (
                 <button
+                  type="button"
                   onClick={() => setSelectedAddons([])}
-                  className="text-xs font-mono-code text-white/60 hover:text-[#FFC800] underline cursor-pointer"
+                  className="text-xs font-mono-code font-semibold text-black/65 hover:text-black underline cursor-pointer"
                 >
-                  Reset to Core (40,000 BDT)
+                  {lang === 'bn' ? 'রিসেট করুন (৪০,০০০ টাকা)' : 'Reset to Core (40,000 BDT)'}
                 </button>
               )}
             </div>
@@ -216,61 +287,69 @@ export default function ScopeBuilderSection({ selectedAddons, setSelectedAddons 
                   key={addon.id}
                   className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
                     isSelected
-                      ? 'bg-[#171612] border-[#FFC800] shadow-lg shadow-[#FFC800]/5'
-                      : 'bg-[#121217] border-white/10 hover:border-white/20'
+                      ? 'bg-white border-[#111115] ring-2 ring-[#FFC800] shadow-lg'
+                      : 'bg-white border-black/10 hover:border-black/25 shadow-2xs'
                   }`}
                 >
-                  <div className="p-5 flex items-start gap-4">
-                    {/* Checkbox Button */}
+                  <div className="p-4 sm:p-5 flex items-start gap-3.5">
                     <button
                       type="button"
                       onClick={() => toggleAddon(addon.id)}
-                      aria-label={`Toggle ${addon.title}`}
+                      aria-label={`Toggle ${addon.title.en}`}
                       className={`mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer ${
                         isSelected
-                          ? 'bg-[#FFC800] border-[#FFC800] text-[#0A0A0D]'
-                          : 'border-white/25 bg-white/5 text-transparent hover:border-[#FFC800]'
+                          ? 'bg-[#111115] border-[#111115] text-[#FFC800]'
+                          : 'border-black/25 bg-[#F7F4EF] text-transparent hover:border-black'
                       }`}
                     >
                       <Check className="w-4 h-4 stroke-[2.5]" />
                     </button>
 
-                    {/* Content */}
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[11px] font-mono-code text-white/45">{addon.code}</span>
-                          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/8 text-white/75 font-medium">
-                            {addon.category}
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#F3EFE7] text-black/75 font-medium">
+                            {addon.category[lang]}
                           </span>
                           {addon.popular && (
-                            <span className="text-[10px] font-mono-code uppercase px-2 py-0.5 rounded-full bg-[#FFC800]/20 text-[#FFC800]">
-                              Recommended
+                            <span className="text-[10px] font-mono-code uppercase px-2 py-0.5 rounded-full bg-[#FFC800] text-[#09090C] font-bold">
+                              {lang === 'bn' ? 'জনপ্রিয়' : 'Popular'}
                             </span>
                           )}
                         </div>
-                        <div className="font-mono-code font-bold text-base sm:text-lg text-[#FFC800]">
-                          + {formatBDT(addon.priceBDT)}
+                        <div className="font-mono-code font-bold text-sm sm:text-base text-[#111115]">
+                          + {formatBDT(addon.priceBDT, lang)}
                         </div>
                       </div>
 
                       <div
                         onClick={() => toggleAddon(addon.id)}
-                        className="font-semibold text-base sm:text-lg text-white mt-1.5 cursor-pointer"
+                        className="font-semibold text-base sm:text-lg text-[#111115] mt-1 cursor-pointer leading-snug"
                       >
-                        {addon.title}
+                        {addon.title[lang]}
                       </div>
-                      <p className="text-sm text-white/65 mt-1 leading-relaxed">{addon.shortDesc}</p>
+                      <p className="text-xs sm:text-sm text-black/65 mt-1 leading-relaxed">
+                        {addon.shortDesc[lang]}
+                      </p>
 
-                      {/* Expand details button */}
                       <button
                         type="button"
                         onClick={() => setExpandedAddon(isExpanded ? null : addon.id)}
-                        className="mt-3 inline-flex items-center gap-1.5 text-xs font-mono-code text-white/55 hover:text-white cursor-pointer"
+                        className="mt-2.5 inline-flex items-center gap-1 text-xs font-mono-code font-semibold text-black/60 hover:text-black cursor-pointer"
                       >
-                        <span>{isExpanded ? 'Hide Deliverable Specs' : 'View Included Deliverables'}</span>
+                        <span>
+                          {isExpanded
+                            ? lang === 'bn'
+                              ? 'সংক্ষিপ্ত করুন'
+                              : 'Hide Details'
+                            : lang === 'bn'
+                            ? 'বিস্তারিত দেখুন'
+                            : 'See What’s Included'}
+                        </span>
                         <ChevronDown
-                          className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                          className={`w-3.5 h-3.5 transition-transform ${
+                            isExpanded ? 'rotate-180' : ''
+                          }`}
                         />
                       </button>
 
@@ -280,12 +359,15 @@ export default function ScopeBuilderSection({ selectedAddons, setSelectedAddons 
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
-                            className="mt-3 pt-3 border-t border-white/10 space-y-2 overflow-hidden"
+                            className="mt-3 pt-3 border-t border-black/10 space-y-1.5 overflow-hidden"
                           >
-                            {addon.includedItems.map((line) => (
-                              <li key={line} className="flex items-center gap-2 text-xs text-white/80">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#FFC800]" />
-                                {line}
+                            {addon.includedItems[lang].map((line) => (
+                              <li
+                                key={line}
+                                className="flex items-start gap-2 text-xs text-black/80 font-medium"
+                              >
+                                <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
+                                <span>{line}</span>
                               </li>
                             ))}
                           </motion.ul>
@@ -298,26 +380,28 @@ export default function ScopeBuilderSection({ selectedAddons, setSelectedAddons 
             })}
           </div>
 
-          {/* Right 5 Columns: Live Quotation Calculator & Approval Card */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24">
-            <div className="rounded-3xl border border-white/15 bg-gradient-to-b from-[#17171F] to-[#101015] p-6 sm:p-8 shadow-2xl">
-              {/* Agency Badge Header */}
+          {/* Right 5 Cols: Official Quotation Summary Card */}
+          <div id="quotation-summary" className="lg:col-span-5 lg:sticky lg:top-24">
+            <div className="rounded-3xl bg-[#0E0E13] text-white p-6 sm:p-8 shadow-2xl border border-black/15">
+              {/* Header */}
               <div className="flex items-center justify-between pb-5 border-b border-white/10">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#FAF8F4] p-1.5 flex items-center justify-center shadow">
+                  <div className="w-10 h-10 rounded-xl bg-[#FAF8F4] p-1.5 flex items-center justify-center">
                     <img
                       src={`${import.meta.env.BASE_URL}zed-logo.png`}
-                      alt="ZED Studio Logo"
+                      alt="ZED Studio"
                       className="w-full h-full object-contain"
                     />
                   </div>
                   <div>
                     <div className="font-bold text-sm tracking-wide text-white">ZED STUDIO</div>
-                    <div className="text-[11px] font-mono-code text-white/50">LIVE QUOTATION SUMMARY</div>
+                    <div className="text-[11px] font-mono-code text-white/55">
+                      {lang === 'bn' ? 'অফিসিয়াল কোটেশন সামারি' : 'OFFICIAL QUOTATION SUMMARY'}
+                    </div>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-mono-code">
-                  Valid 30 Days
+                <span className="px-2.5 py-1 rounded-full bg-[#FFC800]/15 text-[#FFC800] text-[11px] font-mono-code font-semibold">
+                  {lang === 'bn' ? 'কোটেশন' : 'Quotation'}
                 </span>
               </div>
 
@@ -326,116 +410,140 @@ export default function ScopeBuilderSection({ selectedAddons, setSelectedAddons 
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-sm font-semibold text-white">
-                      Cosmetics Brand Launching (Core Suite)
+                      {lang === 'bn'
+                        ? 'কসমেটিকস ব্র্যান্ড লঞ্চিং (মূল প্যাকেজ)'
+                        : 'Cosmetics Brand Launching (Core)'}
                     </div>
-                    <div className="text-xs text-white/50">
-                      All 20 Core Strategy, Naming, Logo, 20p Book & Print Deliverables
+                    <div className="text-xs text-white/50 mt-0.5">
+                      {lang === 'bn'
+                        ? '২০টি মূল স্ট্র্যাটেজি, নাম, লোগো ও প্রিন্ট ডেলিভারেবল'
+                        : 'All 20 Core Strategy, Naming, Logo & Print Items'}
                     </div>
                   </div>
                   <div className="font-mono-code text-sm font-semibold text-white shrink-0">
-                    40,000 BDT
+                    {formatBDT(40000, lang)}
                   </div>
                 </div>
 
                 {chosenAddonObjects.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-start justify-between gap-3 pt-2 border-t border-white/5"
+                    className="flex items-start justify-between gap-3 pt-2.5 border-t border-white/8"
                   >
-                    <div className="text-xs text-white/80">
+                    <div className="text-xs text-white/85">
                       <span className="text-[#FFC800] mr-1.5">+</span>
-                      {item.title}
+                      {item.title[lang]}
                     </div>
                     <div className="font-mono-code text-xs text-[#FFC800] shrink-0">
-                      {formatBDT(item.priceBDT)}
+                      {formatBDT(item.priceBDT, lang)}
                     </div>
                   </div>
                 ))}
               </div>
 
-              {/* Animated Grand Total */}
+              {/* Grand Total */}
               <div className="py-5 border-b border-white/10">
-                <div className="flex items-baseline justify-between">
-                  <span className="text-xs font-mono-code uppercase tracking-wider text-white/55">
-                    Total Investment
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-xs font-mono-code uppercase tracking-wider text-white/60">
+                    {lang === 'bn' ? 'সর্বমোট বাজেট' : 'Total Quotation'}
                   </span>
                   <motion.span
                     key={grandTotalBDT}
-                    initial={{ scale: 0.94, opacity: 0.6 }}
+                    initial={{ scale: 0.94, opacity: 0.7 }}
                     animate={{ scale: 1, opacity: 1 }}
                     className="text-3xl sm:text-4xl font-bold font-mono-code text-[#FFC800]"
                   >
-                    {formatBDT(grandTotalBDT)}
+                    {formatBDT(grandTotalBDT, lang)}
                   </motion.span>
                 </div>
 
+                {/* Payment Milestones */}
                 <div className="grid grid-cols-3 gap-2 mt-4">
-                  <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/8 text-center">
-                    <div className="text-[10px] font-mono-code text-white/45">50% Kickoff</div>
-                    <div className="text-xs font-mono-code font-semibold text-white mt-0.5">
-                      {Math.round(grandTotalBDT * 0.5).toLocaleString('en-IN')}
+                  {[
+                    [lang === 'bn' ? '৫০% শুরু' : '50% Kickoff', 0.5],
+                    [lang === 'bn' ? '৩০% ডিজাইন' : '30% Midpoint', 0.3],
+                    [lang === 'bn' ? '২০% হস্তান্তর' : '20% Handover', 0.2],
+                  ].map(([label, ratio]) => (
+                    <div
+                      key={label}
+                      className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-center"
+                    >
+                      <div className="text-[10px] text-white/50">{label}</div>
+                      <div className="text-xs font-mono-code font-bold text-white mt-0.5">
+                        {lang === 'bn'
+                          ? toBnDigits(Math.round(grandTotalBDT * ratio).toLocaleString('en-IN'))
+                          : Math.round(grandTotalBDT * ratio).toLocaleString('en-IN')}
+                      </div>
                     </div>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/8 text-center">
-                    <div className="text-[10px] font-mono-code text-white/45">30% Identity</div>
-                    <div className="text-xs font-mono-code font-semibold text-white mt-0.5">
-                      {Math.round(grandTotalBDT * 0.3).toLocaleString('en-IN')}
-                    </div>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/8 text-center">
-                    <div className="text-[10px] font-mono-code text-white/45">20% Handover</div>
-                    <div className="text-xs font-mono-code font-semibold text-white mt-0.5">
-                      {Math.round(grandTotalBDT * 0.2).toLocaleString('en-IN')}
-                    </div>
-                  </div>
+                  ))}
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-white/65 mt-4 pt-3 border-t border-white/5">
+                <div className="flex items-center justify-between text-xs text-white/65 mt-4 pt-3 border-t border-white/8">
                   <span className="flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 text-[#FFC800]" />
-                    Est. Delivery: <strong className="text-white">{estimatedWeeks} Weeks</strong>
+                    <span>
+                      {lang === 'bn'
+                        ? `সময়কাল: ${toBnDigits(estimatedWeeks)} সপ্তাহ`
+                        : `Delivery: ${estimatedWeeks} Weeks`}
+                    </span>
                   </span>
                   <span className="flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#FFC800]" />
-                    1-Year File Care
+                    <span>{lang === 'bn' ? '১ বছর ফাইল সাপোর্ট' : '1-Year File Care'}</span>
                   </span>
                 </div>
               </div>
 
-              {/* Client Customization Inputs */}
-              <div className="py-4 space-y-3">
+              {/* Client Inputs */}
+              <div className="py-4 space-y-2.5">
                 <input
                   type="text"
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
-                  placeholder="Your Name or Tentative Brand Name (Optional)"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/12 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#FFC800]"
+                  placeholder={
+                    lang === 'bn'
+                      ? 'আপনার নাম বা ব্র্যান্ডের নাম (ঐচ্ছিক)'
+                      : 'Your Name or Brand Name (Optional)'
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#FFC800]"
                 />
                 <input
                   type="text"
                   value={brandNote}
                   onChange={(e) => setBrandNote(e.target.value)}
-                  placeholder="Project notes (e.g., Skincare line, target launch month)"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/12 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#FFC800]"
+                  placeholder={
+                    lang === 'bn'
+                      ? 'প্রজেক্ট নোট (যেমন: স্কিনকেয়ার লাইন)'
+                      : 'Notes (e.g., Skincare launch, target date)'
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#FFC800]"
                 />
               </div>
 
-              {/* Action Buttons */}
-              <div className="space-y-2.5 pt-1">
+              {/* Actions */}
+              <div className="space-y-2.5">
                 <button
                   type="button"
                   onClick={handleCopySummary}
-                  className="w-full py-3.5 px-4 rounded-xl bg-[#FFC800] hover:bg-[#ffd43b] text-[#0A0A0D] font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-[#FFC800]/15 cursor-pointer"
+                  className="w-full py-3.5 px-4 rounded-xl bg-[#FFC800] hover:bg-[#ffd53d] text-[#09090C] font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg cursor-pointer"
                 >
                   {copied ? (
                     <>
                       <Check className="w-4 h-4" />
-                      Copied Selected Proposal Summary!
+                      <span>
+                        {lang === 'bn'
+                          ? 'কোটেশন সামারি কপি হয়েছে!'
+                          : 'Copied Quotation Summary!'}
+                      </span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-4 h-4" />
-                      Copy Custom Proposal for WhatsApp / Chat
+                      <span>
+                        {lang === 'bn'
+                          ? 'হোয়াটসঅ্যাপ / চ্যাটের জন্য কপি করুন'
+                          : 'Copy Quotation for WhatsApp / Chat'}
+                      </span>
                     </>
                   )}
                 </button>
@@ -447,7 +555,7 @@ export default function ScopeBuilderSection({ selectedAddons, setSelectedAddons 
                     className="py-3 px-3 rounded-xl bg-white/8 hover:bg-white/15 border border-white/12 text-xs font-medium text-white flex items-center justify-center gap-1.5 transition cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5 text-[#FFC800]" />
-                    Approve via Email
+                    <span>{lang === 'bn' ? 'ইমেইল পাঠান' : 'Send via Email'}</span>
                   </button>
                   <button
                     type="button"
@@ -455,7 +563,7 @@ export default function ScopeBuilderSection({ selectedAddons, setSelectedAddons 
                     className="py-3 px-3 rounded-xl bg-white/8 hover:bg-white/15 border border-white/12 text-xs font-medium text-white flex items-center justify-center gap-1.5 transition cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5 text-[#FFC800]" />
-                    Print / Save PDF
+                    <span>{lang === 'bn' ? 'পিডিএফ / প্রিন্ট' : 'Print / Save PDF'}</span>
                   </button>
                 </div>
               </div>
@@ -463,6 +571,31 @@ export default function ScopeBuilderSection({ selectedAddons, setSelectedAddons 
           </div>
         </div>
       </div>
+
+      {/* =================================================================
+          MOBILE STICKY BOTTOM QUOTATION BAR (VISIBLE ON PHONES WHEN ADDONS SELECTED)
+      ================================================================= */}
+      {selectedAddons.length > 0 && (
+        <div className="lg:hidden fixed bottom-3 inset-x-3 z-40 rounded-2xl bg-[#0E0E13]/95 backdrop-blur-xl border border-[#FFC800]/40 px-4 py-3 shadow-2xl flex items-center justify-between gap-3 no-print">
+          <div>
+            <div className="text-[10px] font-mono-code text-white/55">
+              {lang === 'bn'
+                ? `মূল + ${toBnDigits(selectedAddons.length)}টি অপশন`
+                : `Core + ${selectedAddons.length} Add-On${selectedAddons.length > 1 ? 's' : ''}`}
+            </div>
+            <div className="text-base font-mono-code font-bold text-[#FFC800]">
+              {formatBDT(grandTotalBDT, lang)}
+            </div>
+          </div>
+          <a
+            href="#quotation-summary"
+            className="px-4 py-2 rounded-xl bg-[#FFC800] text-[#09090C] text-xs font-bold inline-flex items-center gap-1.5"
+          >
+            <span>{lang === 'bn' ? 'সামারি দেখুন' : 'Review Quote'}</span>
+            <ArrowDown className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      )}
     </section>
   );
 }
