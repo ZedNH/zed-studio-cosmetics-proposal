@@ -12,6 +12,7 @@ import {
   Layers,
   ArrowDown,
 } from 'lucide-react';
+import ItemVisual from './ItemVisuals';
 import {
   AGENCY_INFO,
   OPTIONAL_ADDONS,
@@ -291,6 +292,17 @@ export default function ScopeBuilderSection({
                       : 'bg-white border-black/10 hover:border-black/25 shadow-2xs'
                   }`}
                 >
+                  <div
+                    onClick={() => toggleAddon(addon.id)}
+                    className="group/visual relative cursor-pointer"
+                  >
+                    <ItemVisual id={addon.id} className="h-36 sm:h-40 w-full" />
+                    {isSelected && (
+                      <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#FFC800] text-[#09090C] text-[10px] font-mono-code font-bold">
+                        ✓ {lang === 'bn' ? 'যুক্ত হয়েছে' : 'ADDED'}
+                      </span>
+                    )}
+                  </div>
                   <div className="p-4 sm:p-5 flex items-start gap-3.5">
                     <button
                       type="button"

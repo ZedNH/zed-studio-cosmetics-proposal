@@ -19,6 +19,7 @@ import {
 } from './data/proposalData';
 import ExperienceShowcaseSection from './components/InteractiveSimulators';
 import ScopeBuilderSection from './components/ScopeBuilderSection';
+import ItemVisual from './components/ItemVisuals';
 
 export default function App() {
   const [lang, setLang] = useState('en'); // 'en' | 'bn'
@@ -342,6 +343,12 @@ export default function App() {
                       : 'border-black/10 hover:border-black/30 shadow-2xs'
                   }`}
                 >
+                  <div
+                    onClick={() => toggleCard(item.id)}
+                    className="group/visual cursor-pointer"
+                  >
+                    <ItemVisual id={item.id} className="h-36 sm:h-44 w-full" />
+                  </div>
                   <button
                     type="button"
                     onClick={() => toggleCard(item.id)}
