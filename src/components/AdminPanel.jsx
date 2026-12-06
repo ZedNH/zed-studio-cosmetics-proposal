@@ -39,6 +39,7 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
   const [savedBanner, setSavedBanner] = useState(false);
   const [profiles, setProfiles] = useState(() => loadSavedProfiles());
   const [profileLabel, setProfileLabel] = useState('');
+  const [autoAddPriceToCore, setAutoAddPriceToCore] = useState(true);
   const logoFileRef = useRef(null);
   const jsonFileRef = useRef(null);
 
@@ -235,6 +236,68 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
           },
         },
       ],
+    }));
+  };
+
+  const promoteAddonToCore = (addon) => {
+    const coreId = `addon-core-${addon.id}`;
+    setDraft((prev) => {
+      if (prev.deliverables.some((d) => d.id === coreId)) return prev;
+      const nextNum = String(prev.deliverables.length + 1).padStart(2, '0');
+      const pillarMap = {
+        'industry-analysis': 'strategy',
+        'sound-pronunciation': 'naming',
+        'social-cover-kit': 'visual',
+        'packaging-3sku': 'visual',
+        'renders-3d': 'visual',
+        'pr-unboxing-kit': 'guidelines',
+        'motion-reel-pack': 'visual',
+        'ecommerce-storefront': 'guidelines',
+      };
+      return {
+        ...prev,
+        basePriceBDT: autoAddPriceToCore
+          ? prev.basePriceBDT + (addon.priceBDT || 0)
+          : prev.basePriceBDT,
+        deliverables: [
+          ...prev.deliverables,
+          {
+            id: coreId,
+            visualId: addon.id,
+            fromAddonId: addon.id,
+            promotedPrice: autoAddPriceToCore ? addon.priceBDT || 0 : 0,
+            number: { en: nextNum, bn: nextNum },
+            pillar: pillarMap[addon.id] || 'visual',
+            enabled: true,
+            title: { ...addon.title },
+            badge: { en: 'Included Add-on', bn: 'অন্তর্ভুক্ত অ্যাড-অন' },
+            shortDesc: { ...addon.shortDesc },
+            detailDesc: { ...addon.shortDesc },
+            cosmeticsImpact: {
+              en: 'Included directly inside your custom Core Package by ZED Studio.',
+              bn: 'ZED Studio কর্তৃক আপনার মূল প্যাকেজে সরাসরি অন্তর্ভুক্ত করা হয়েছে।',
+            },
+            deliverables: {
+              en: addon.includedItems?.en || [addon.shortDesc.en],
+              bn: addon.includedItems?.bn || [addon.shortDesc.bn],
+            },
+          },
+        ],
+        addons: prev.addons.map((a) =>
+          a.id === addon.id ? { ...a, enabled: false } : a
+        ),
+      };
+    });
+  };
+
+  const movePromotedBackToAddons = (deliv) => {
+    setDraft((prev) => ({
+      ...prev,
+      basePriceBDT: Math.max(0, prev.basePriceBDT - (deliv.promotedPrice || 0)),
+      deliverables: prev.deliverables.filter((d) => d.id !== deliv.id),
+      addons: prev.addons.map((a) =>
+        a.id === deliv.fromAddonId ? { ...a, enabled: true } : a
+      ),
     }));
   };
 
@@ -758,19 +821,62 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <p className="text-xs text-[#5A6356]">
-                      Toggle items on/off or edit titles & hover descriptions.
+                      Toggle items on/off, add custom items, or pull Add-ons directly into Core.
                     </p>
                     <button
                       type="button"
                       onClick={addCustomDeliverable}
-                      className="px-3 py-1.5 rounded-full bg-[#3C4F29] text-white text-xs font-semibold inline-flex items-center gap-1 hover:bg-[#2F3F20] cursor-pointer"
+                      className="px-3 py-1.5 rounded-full bg-[#3C4F29] text-white text-xs font-semibold inline-flex items-center gap-1 hover:bg-[#2F3F20] cursor-pointer shrink-0"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Add Item
+                      <Plus className="w-3.5 h-3.5" /> Add Custom
                     </button>
                   </div>
 
+                  {/* Quick-Add Add-ons Directly Into Core Package */}
+                  {draft.addons.some(
+                    (a) => !draft.deliverables.some((d) => d.fromAddonId === a.id)
+                  ) && (
+                    <div className="rounded-2xl bg-[#EDF2E3] border border-[#CFE0B4] p-3.5 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[#1F3017]">
+                          + Add an Add-on Option Directly into Core Package:
+                        </span>
+                        <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#2F4020] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={autoAddPriceToCore}
+                            onChange={(e) => setAutoAddPriceToCore(e.target.checked)}
+                            className="accent-[#3C4F29]"
+                          />
+                          Auto-add its price to Core Budget
+                        </label>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {draft.addons
+                          .filter(
+                            (a) => !draft.deliverables.some((d) => d.fromAddonId === a.id)
+                          )
+                          .map((addon) => (
+                            <button
+                              key={addon.id}
+                              type="button"
+                              onClick={() => promoteAddonToCore(addon)}
+                              className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#3C4F29] hover:text-white border border-[#C8D8A8] text-[11px] font-semibold text-[#1F3017] inline-flex items-center gap-1 transition cursor-pointer"
+                            >
+                              <Plus className="w-3 h-3" />
+                              <span>{addon.title.en.split('(')[0].trim()}</span>
+                              <span className="opacity-65 font-mono-code">
+                                ({formatCurrency(addon.priceBDT, 'en', draft.currency)})
+                              </span>
+                            </button>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+
                   {draft.deliverables.map((d) => {
                     const isCustom = d.id.startsWith('custom-d-');
+                    const isPromotedAddon = Boolean(d.fromAddonId);
                     return (
                       <div
                         key={d.id}
@@ -780,11 +886,27 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                             : 'bg-[#F0EDE6] border-dashed border-[#D2CEC3] opacity-65'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2 mb-2">
-                          <span className="text-[11px] font-mono-code font-bold px-2 py-0.5 rounded bg-[#EDF2E3] text-[#2F4020]">
-                            #{d.number.en} · {d.pillar}
-                          </span>
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                           <div className="flex items-center gap-1.5">
+                            <span className="text-[11px] font-mono-code font-bold px-2 py-0.5 rounded bg-[#EDF2E3] text-[#2F4020]">
+                              #{d.number.en} · {d.pillar}
+                            </span>
+                            {isPromotedAddon && (
+                              <span className="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded bg-[#FFC800]/30 text-[#5C4500]">
+                                From Add-on
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            {isPromotedAddon && (
+                              <button
+                                type="button"
+                                onClick={() => movePromotedBackToAddons(d)}
+                                className="px-2 py-1 rounded-lg bg-[#F2EFE8] hover:bg-[#E5E0D5] text-[11px] font-semibold text-[#3C4F29] cursor-pointer"
+                              >
+                                Move back to Add-ons
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => updateDeliverable(d.id, { enabled: !d.enabled })}
@@ -864,6 +986,7 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
 
                   {draft.addons.map((a) => {
                     const isCustom = a.id.startsWith('custom-a-');
+                    const alreadyInCore = draft.deliverables.some((d) => d.fromAddonId === a.id);
                     return (
                       <div
                         key={a.id}
@@ -873,11 +996,24 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                             : 'bg-[#F0EDE6] border-dashed border-[#D2CEC3] opacity-65'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-xs font-mono-code font-bold text-[#3C4F29]">
                             + {formatCurrency(a.priceBDT, 'en', draft.currency)}
                           </span>
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {alreadyInCore ? (
+                              <span className="px-2.5 py-1 rounded-lg bg-[#EDF2E3] text-[#24341C] text-[11px] font-bold">
+                                ✓ Added to Core
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => promoteAddonToCore(a)}
+                                className="px-2.5 py-1 rounded-lg bg-[#3C4F29] hover:bg-[#2B3B1C] text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Plus className="w-3 h-3" /> Add to Core
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => updateAddon(a.id, { popular: !a.popular })}

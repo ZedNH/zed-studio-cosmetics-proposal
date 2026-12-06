@@ -811,7 +811,10 @@ export default function App() {
           >
             {/* Animated SVG Preview */}
             <div className="relative h-32 bg-[#121218]">
-              <ItemVisual id={hoveredPreview.item.id} className="w-full h-full" />
+              <ItemVisual
+                id={hoveredPreview.item.visualId || hoveredPreview.item.id}
+                className="w-full h-full"
+              />
               <span
                 className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono-code font-bold shadow"
                 style={{ backgroundColor: theme.heroBg, color: theme.sage }}
@@ -875,7 +878,10 @@ export default function App() {
               className="relative w-full max-w-xl rounded-3xl bg-white border border-[#E2DFD6] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
             >
               <div className="relative bg-[#121218] h-48 sm:h-52 shrink-0">
-                <ItemVisual id={activeDeliverable.id} className="w-full h-full" />
+                <ItemVisual
+                  id={activeDeliverable.visualId || activeDeliverable.id}
+                  className="w-full h-full"
+                />
                 <button
                   type="button"
                   onClick={() => setActiveDeliverableId(null)}

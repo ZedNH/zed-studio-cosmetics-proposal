@@ -178,6 +178,7 @@ export function buildShareableClientUrl(config) {
     if (!orig) {
       customDelivs.push({
         id: d.id,
+        v: d.visualId || '',
         p: d.pillar,
         te: d.title.en,
         tb: d.title.bn,
@@ -276,11 +277,12 @@ export function applyDiffToDefault(payload) {
       const num = String(cfg.deliverables.length + 1).padStart(2, '0');
       cfg.deliverables.push({
         id: c.id || `custom-d-${idx}`,
+        visualId: c.v || undefined,
         number: { en: num, bn: num },
         pillar: c.p || 'strategy',
         enabled: true,
         title: { en: c.te || 'Custom Deliverable', bn: c.tb || c.te || 'কাস্টম ডেলিভারেবল' },
-        badge: { en: 'Custom Item', bn: 'কাস্টম' },
+        badge: { en: c.v ? 'Included Upgrade' : 'Custom Item', bn: c.v ? 'অন্তর্ভুক্ত আপগ্রেড' : 'কাস্টম' },
         shortDesc: { en: c.de || '', bn: c.db || c.de || '' },
         detailDesc: { en: c.de || '', bn: c.db || c.de || '' },
         cosmeticsImpact: {
