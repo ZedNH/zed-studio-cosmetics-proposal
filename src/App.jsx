@@ -45,6 +45,8 @@ import {
   Store,
   Gift,
   Package,
+  Phone,
+  MessageCircle,
 } from 'lucide-react';
 import {
   UI_COPY,
@@ -189,6 +191,14 @@ export default function App() {
   };
 
   const effectiveClientName = clientName.trim() || config.clientName.trim();
+  const contactName = config.agencyContactName || 'Tushar';
+  const contactPhoneDisplay = config.agencyWhatsApp || '+8801302100428';
+  const contactPhoneDigits = contactPhoneDisplay.replace(/[^\d]/g, '') || '8801302100428';
+  const quickWaUrl = `https://wa.me/${contactPhoneDigits}?text=${encodeURIComponent(
+    `Hi ${contactName}, I am reviewing the ZED Studio ${config.projectTitle.en} Proposal${
+      effectiveClientName ? ` for ${effectiveClientName}` : ''
+    } (${fmt(grandTotal)}).`
+  )}`;
 
   return (
     <div
@@ -750,14 +760,23 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="relative z-10 mt-6">
+              <div className="relative z-10 mt-6 flex flex-wrap items-center gap-2.5">
                 <a
                   href="#addons"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-[#162015] font-bold text-sm transition shadow-md"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-[#162015] font-bold text-sm transition shadow-md"
                   style={{ backgroundColor: theme.sage }}
                 >
                   <span>{lang === 'bn' ? 'শুরু করুন' : 'Let’s Get Started'}</span>
                   <ArrowRight className="w-4 h-4" />
+                </a>
+                <a
+                  href={quickWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition backdrop-blur-md"
+                >
+                  <MessageCircle className="w-4 h-4" style={{ color: theme.sage }} />
+                  <span>{lang === 'bn' ? `হোয়াটসঅ্যাপ (${contactName})` : `WhatsApp ${contactName}`}</span>
                 </a>
               </div>
             </div>
@@ -790,15 +809,15 @@ export default function App() {
       )}
 
       {/* =====================================================================
-          CLEAN FOOTER WITH DISCRETE AGENCY ADMIN TRIGGER
+          CLEAN FOOTER WITH DIRECT CONTACT (ADMIN HIDDEN ON SHARED LINKS!)
       ===================================================================== */}
       <footer
-        className="text-white/70 py-10 no-print"
+        className="text-white/75 py-10 no-print"
         style={{ backgroundColor: theme.heroBg }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#FAF8F4] p-1.5 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#FAF8F4] p-1.5 flex items-center justify-center shrink-0">
               <img
                 src={`${import.meta.env.BASE_URL}zed-logo.png`}
                 alt="ZED Studio"
@@ -807,23 +826,60 @@ export default function App() {
             </div>
             <div>
               <div className="font-bold text-sm text-white">ZED STUDIO</div>
-              <div className="text-xs text-white/55">{copy.footerTagline}</div>
+              <div className="text-xs text-white/60">{copy.footerTagline}</div>
+              <div className="text-[11px] text-white/50 mt-0.5">
+                {lang === 'bn'
+                  ? `যোগাযোগ: ${contactName} · ${contactPhoneDisplay}`
+                  : `Direct Contact: ${contactName} · ${contactPhoneDisplay}`}
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-xs">
-            <span className="text-white/45">{copy.footerNote}</span>
-            <button
-              type="button"
-              onClick={() => setAdminOpen(true)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/8 hover:bg-white/15 text-white/75 hover:text-white transition cursor-pointer"
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+            <a
+              href={quickWaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-bold text-[#162015] transition shadow-sm"
+              style={{ backgroundColor: theme.sage }}
             >
-              <Settings className="w-3 h-3" />
-              <span>Admin</span>
-            </button>
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>{lang === 'bn' ? `হোয়াটসঅ্যাপ (${contactName})` : `WhatsApp (${contactName})`}</span>
+            </a>
+            <a
+              href={`tel:${contactPhoneDisplay}`}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-white font-semibold transition"
+            >
+              <Phone className="w-3.5 h-3.5" style={{ color: theme.sage }} />
+              <span>{contactPhoneDisplay}</span>
+            </a>
+            {!isSharedLink && (
+              <button
+                type="button"
+                onClick={() => setAdminOpen(true)}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-full bg-white/8 hover:bg-white/15 text-white/75 hover:text-white transition cursor-pointer"
+              >
+                <Settings className="w-3 h-3" />
+                <span>Admin</span>
+              </button>
+            )}
           </div>
         </div>
       </footer>
+
+      {/* Floating Quick WhatsApp Contact Button (Always Accessible on Desktop & Phone) */}
+      <a
+        href={quickWaUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Chat with ${contactName} on WhatsApp`}
+        className="fixed bottom-4 right-4 z-[70] inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#1F7A4C] hover:bg-[#18633D] text-white text-xs sm:text-sm font-bold shadow-[0_12px_32px_rgba(0,0,0,0.3)] border border-white/20 transition hover:scale-105 no-print"
+      >
+        <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+        <span className="hidden sm:inline">
+          {lang === 'bn' ? `হোয়াটসঅ্যাপ (${contactName})` : `WhatsApp ${contactName}`}
+        </span>
+      </a>
 
       {/* =====================================================================
           FLOATING MOUSE-HOVER PREVIEW POPUP WINDOW (DESKTOP HOVER!)

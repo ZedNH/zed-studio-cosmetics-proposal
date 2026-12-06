@@ -4,7 +4,7 @@ import {
   OPTIONAL_ADDONS,
 } from '../data/proposalData';
 
-const STORAGE_KEY = 'zed_studio_proposal_config_v5';
+const STORAGE_KEY = 'zed_studio_proposal_config_v6';
 const PROFILES_KEY = 'zed_studio_saved_client_profiles_v1';
 
 export const THEME_PRESETS = {
@@ -65,7 +65,8 @@ export function getDefaultConfig() {
     clientTagline: '',
     quotationRef: '',
     validityDays: 30,
-    agencyWhatsApp: '',
+    agencyContactName: 'Tushar',
+    agencyWhatsApp: '+8801302100428',
     agencyEmail: '',
     themeId: 'botanical',
     currency: 'BDT',

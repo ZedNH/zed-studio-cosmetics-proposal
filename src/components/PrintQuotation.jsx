@@ -111,6 +111,8 @@ export default function PrintQuotation({
   const pct = (r) => fmt(Math.round(total * r));
 
   const displayClient = clientName?.trim() || config.clientName?.trim() || '______________________';
+  const contactName = config.agencyContactName || 'Tushar';
+  const contactPhone = config.agencyWhatsApp || '+8801302100428';
   const pillars = PILLARS.filter((p) => p.id !== 'all');
 
   return (
@@ -128,6 +130,11 @@ export default function PrintQuotation({
           <div>
             <div className="pq-brand-name">ZED STUDIO</div>
             <div className="pq-brand-sub">{t.tagline}</div>
+            <div className="pq-brand-sub" style={{ color: '#192418', fontWeight: 700 }}>
+              {lang === 'bn'
+                ? `যোগাযোগ: ${contactName} · হোয়াটসঅ্যাপ / ফোন: ${contactPhone}`
+                : `Contact: ${contactName} · WhatsApp / Phone: ${contactPhone}`}
+            </div>
           </div>
         </div>
         <div className="pq-title">
@@ -271,7 +278,9 @@ export default function PrintQuotation({
           <div className="pq-label">{t.zedSign}</div>
         </div>
       </div>
-      <div className="pq-thanks">{t.thanks}</div>
+      <div className="pq-thanks">
+        {t.thanks} · <b>{contactName}</b> ({contactPhone})
+      </div>
     </div>
   );
 }

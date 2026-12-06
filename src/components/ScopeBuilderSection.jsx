@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   CheckCircle2,
   MessageCircle,
+  Phone,
 } from 'lucide-react';
 import ItemVisual from './ItemVisuals';
 import { toBnDigits } from '../data/proposalData';
@@ -112,13 +113,13 @@ export default function ScopeBuilderSection({
     setTimeout(() => setCopied(false), 2400);
   };
 
+  const contactName = config.agencyContactName || 'Tushar';
+  const contactPhoneDisplay = config.agencyWhatsApp || '+8801302100428';
+  const contactPhoneDigits = contactPhoneDisplay.replace(/[^\d]/g, '') || '8801302100428';
+
   const handleDirectWhatsApp = () => {
-    const cleanPhone = (config.agencyWhatsApp || '').replace(/[^\d]/g, '');
     const text = encodeURIComponent(buildSummaryText());
-    const url = cleanPhone
-      ? `https://wa.me/${cleanPhone}?text=${text}`
-      : `https://wa.me/?text=${text}`;
-    window.open(url, '_blank');
+    window.open(`https://wa.me/${contactPhoneDigits}?text=${text}`, '_blank');
   };
 
   const handleEmailApprove = () => {
@@ -352,7 +353,7 @@ export default function ScopeBuilderSection({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {selectedAddons.length > 0 && (
               <button
                 type="button"
@@ -362,6 +363,15 @@ export default function ScopeBuilderSection({
                 {lang === 'bn' ? 'রিসেট' : 'Reset'}
               </button>
             )}
+            <button
+              type="button"
+              onClick={handleDirectWhatsApp}
+              title={`WhatsApp ${contactName} (${contactPhoneDisplay})`}
+              className="px-4 py-3.5 rounded-full bg-[#1F7A4C] hover:bg-[#18633D] text-white font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition shadow-xs cursor-pointer whitespace-nowrap"
+            >
+              <MessageCircle className="w-4 h-4 shrink-0" />
+              <span>{lang === 'bn' ? 'হোয়াটসঅ্যাপ' : 'WhatsApp'}</span>
+            </button>
             <button
               type="button"
               onClick={() => setFinalizeOpen(true)}
@@ -522,16 +532,35 @@ export default function ScopeBuilderSection({
                   />
                 </div>
 
+                {/* Direct Contact Bar Inside Proposal Window */}
+                <div className="rounded-xl bg-[#EDF2E3] border border-[#CFE0B4] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#1B2B14]">
+                  <div>
+                    <span className="font-bold">
+                      {lang === 'bn' ? `সরাসরি যোগাযোগ: ${contactName}` : `Direct Contact: ${contactName}`}
+                    </span>
+                    <span className="mx-1.5 opacity-50">·</span>
+                    <span className="font-mono-code font-semibold">{contactPhoneDisplay}</span>
+                  </div>
+                  <a
+                    href={`tel:${contactPhoneDisplay}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-[#192418] font-bold text-[11px] border border-[#CFE0B4] hover:bg-[#FAF9F5]"
+                  >
+                    <Phone className="w-3 h-3" />
+                    <span>{lang === 'bn' ? 'কল করুন' : 'Call'}</span>
+                  </a>
+                </div>
+
                 <div className="space-y-2.5 pt-1">
                   <div className="grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
                       onClick={handleDirectWhatsApp}
-                      className="py-3 px-3 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer"
-                      style={{ backgroundColor: theme.heroBg }}
+                      className="py-3 px-3 rounded-xl bg-[#1F7A4C] hover:bg-[#18633D] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer"
                     >
-                      <MessageCircle className="w-4 h-4" style={{ color: theme.sage }} />
-                      <span>{lang === 'bn' ? 'হোয়াটসঅ্যাপ' : 'Send WhatsApp'}</span>
+                      <MessageCircle className="w-4 h-4 shrink-0" />
+                      <span>
+                        {lang === 'bn' ? `হোয়াটসঅ্যাপ (${contactName})` : `WhatsApp (${contactName})`}
+                      </span>
                     </button>
                     <button
                       type="button"
