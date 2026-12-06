@@ -248,6 +248,23 @@ export function buildShareableClientUrl(config) {
   return qs ? `${baseUrl}?${qs}` : baseUrl;
 }
 
+export async function shortenClientUrl(longUrl) {
+  try {
+    const res = await fetch('/api/shorten', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: longUrl }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.shortUrl) return data.shortUrl;
+    }
+  } catch {
+    // Fallback cleanly to compact query URL
+  }
+  return longUrl;
+}
+
 export function applyDiffToDefault(payload) {
   const cfg = getDefaultConfig();
   if (!payload || typeof payload !== 'object') return cfg;

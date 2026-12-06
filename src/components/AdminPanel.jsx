@@ -25,6 +25,7 @@ import {
   THEME_PRESETS,
   getDefaultConfig,
   buildShareableClientUrl,
+  shortenClientUrl,
   saveLocalConfig,
   clearLocalConfig,
   loadSavedProfiles,
@@ -36,6 +37,8 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
   const [tab, setTab] = useState('client'); // 'client' | 'pricing' | 'deliverables' | 'addons' | 'vault'
   const [draft, setDraft] = useState(config);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [shortening, setShortening] = useState(false);
+  const [shortUrlPreview, setShortUrlPreview] = useState('');
   const [savedBanner, setSavedBanner] = useState(false);
   const [profiles, setProfiles] = useState(() => loadSavedProfiles());
   const [profileLabel, setProfileLabel] = useState('');
@@ -54,24 +57,31 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
     setTimeout(() => setSavedBanner(false), 2000);
   };
 
-  const handleCopyClientLink = () => {
+  const handleCopyClientLink = async () => {
     setConfig(draft);
     saveLocalConfig(draft);
-    const url = buildShareableClientUrl(draft);
-    navigator.clipboard?.writeText(url);
+    const longUrl = buildShareableClientUrl(draft);
+    setShortening(true);
+    const shortUrl = await shortenClientUrl(longUrl);
+    setShortening(false);
+    setShortUrlPreview(shortUrl);
+    navigator.clipboard?.writeText(shortUrl);
     setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2800);
+    setTimeout(() => setCopiedLink(false), 3000);
   };
 
-  const handleShareWhatsAppLink = () => {
+  const handleShareWhatsAppLink = async () => {
     setConfig(draft);
     saveLocalConfig(draft);
-    const url = buildShareableClientUrl(draft);
+    const longUrl = buildShareableClientUrl(draft);
+    setShortening(true);
+    const shortUrl = await shortenClientUrl(longUrl);
+    setShortening(false);
+    setShortUrlPreview(shortUrl);
     const msg = [
       `*ZED Studio — ${draft.projectTitle.en} Proposal*`,
       draft.clientName?.trim() ? `Prepared for: ${draft.clientName.trim()}` : '',
-      `View interactive proposal & quotation:`,
-      url,
+      shortUrl,
     ]
       .filter(Boolean)
       .join('\n');
@@ -1291,23 +1301,29 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                 </button>
                 <button
                   type="button"
+                  disabled={shortening}
                   onClick={handleCopyClientLink}
-                  className="py-2.5 px-3 rounded-xl bg-[#D5E1BD] hover:bg-[#C6D6A7] text-[#192418] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-[#D5E1BD] hover:bg-[#C6D6A7] text-[#192418] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-60"
                 >
                   {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
-                  {copiedLink ? 'Short Link Copied!' : 'Copy Short Link'}
+                  {shortening
+                    ? 'Shortening...'
+                    : copiedLink
+                    ? 'Short Link Copied!'
+                    : 'Copy Short Link'}
                 </button>
                 <button
                   type="button"
+                  disabled={shortening}
                   onClick={handleShareWhatsAppLink}
-                  className="py-2.5 px-3 rounded-xl bg-[#EDF2E3] hover:bg-[#DCE7C8] border border-[#C6D6A7] text-[#1F3017] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-[#EDF2E3] hover:bg-[#DCE7C8] border border-[#C6D6A7] text-[#1F3017] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-60"
                 >
                   <Link2 className="w-3.5 h-3.5" />
                   Share on WhatsApp
                 </button>
               </div>
               <div className="px-2.5 py-1.5 rounded-lg bg-[#F7F5F0] border border-[#E5E2D9] text-[10px] font-mono-code text-[#556052] truncate">
-                {buildShareableClientUrl(draft)}
+                {shortUrlPreview || 'Click "Copy Short Link" to generate a ~22-char link'}
               </div>
               <div className="flex items-center justify-between text-[11px] text-[#666F63]">
                 <span>
