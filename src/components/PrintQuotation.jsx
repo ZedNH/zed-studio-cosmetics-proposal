@@ -49,6 +49,7 @@ const TXT = {
     thanks: 'Thank you — we look forward to building your brand.',
     weeks: 'weeks',
     notes: 'Project Notes',
+    optLine: 'Optional add-ons (packaging design, 3D renders, social kit, e-commerce website and more) are available on request.',
   },
   bn: {
     quotation: 'কোটেশন',
@@ -90,6 +91,7 @@ const TXT = {
     thanks: 'ধন্যবাদ — আপনার ব্র্যান্ড গড়ে তুলতে আমরা প্রস্তুত।',
     weeks: 'সপ্তাহ',
     notes: 'প্রজেক্ট নোট',
+    optLine: 'অতিরিক্ত সার্ভিস (প্যাকেজিং ডিজাইন, ৩ডি রেন্ডার, সোশ্যাল কিট, ই-কমার্স ওয়েবসাইট ইত্যাদি) অনুরোধে পাওয়া যাবে।',
   },
 };
 
@@ -169,102 +171,84 @@ export default function PrintQuotation({ lang, selectedAddons, clientName, brand
 
       {/* Scope */}
       <h2 className="pq-h2">{t.scope}</h2>
-      {pillars.map((p) => {
-        const items = CORE_DELIVERABLES.filter((d) => d.pillar === p.id);
-        return (
-          <div key={p.id} className="pq-pillar">
-            <div className="pq-pillar-title">{p.label[lang]}</div>
-            <div className="pq-items">
-              {items.map((d) => (
-                <div key={d.id} className="pq-item">
-                  <div className="pq-item-num">{d.number[lang]}</div>
-                  <div>
-                    <div className="pq-item-title">{d.title[lang]}</div>
-                    <div className="pq-item-desc">{d.shortDesc[lang]}</div>
-                  </div>
-                </div>
-              ))}
+      <div className="pq-pillars">
+        {pillars.map((p) => {
+          const items = CORE_DELIVERABLES.filter((d) => d.pillar === p.id);
+          return (
+            <div key={p.id} className="pq-pillar">
+              <div className="pq-pillar-title">{p.label[lang]}</div>
+              <ul className="pq-list">
+                {items.map((d) => (
+                  <li key={d.id}>
+                    <span className="pq-item-num">{d.number[lang]}</span>
+                    <span>{d.title[lang].split(' (')[0]}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-        );
-      })}
-
-      {/* Add-ons */}
-      <h2 className="pq-h2">{chosen.length ? t.addons : t.addonsAvail}</h2>
-      <div className="pq-addons">
-        {(chosen.length ? chosen : OPTIONAL_ADDONS).map((a) => (
-          <div key={a.id} className="pq-addon">
-            <div className="pq-addon-head">
-              <span>{a.title[lang]}</span>
-              <b>+ {formatBDT(a.priceBDT, lang)}</b>
-            </div>
-            <div className="pq-item-desc">{a.shortDesc[lang]}</div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Investment */}
-      <div className="pq-keep">
-        <h2 className="pq-h2">{t.invest}</h2>
-        <table className="pq-table">
-          <thead>
-            <tr>
-              <th>{t.item}</th>
-              <th className="r">{t.amount}</th>
+      <h2 className="pq-h2">{t.invest}</h2>
+      <table className="pq-table">
+        <tbody>
+          <tr>
+            <td>{t.core}</td>
+            <td className="r">{formatBDT(AGENCY_INFO.basePriceBDT, lang)}</td>
+          </tr>
+          {chosen.map((a) => (
+            <tr key={a.id}>
+              <td>+ {a.title[lang].split(' (')[0]}</td>
+              <td className="r">{formatBDT(a.priceBDT, lang)}</td>
             </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>{t.core}</td>
-              <td className="r">{formatBDT(AGENCY_INFO.basePriceBDT, lang)}</td>
-            </tr>
-            {chosen.map((a) => (
-              <tr key={a.id}>
-                <td>+ {a.title[lang]}</td>
-                <td className="r">{formatBDT(a.priceBDT, lang)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="pq-total">
-          <span>{t.total}</span>
-          <span>{formatBDT(total, lang)}</span>
-        </div>
-
-        <h2 className="pq-h2">{t.payment}</h2>
-        <div className="pq-pay">
-          {[
-            [t.kickoff, 0.5],
-            [t.mid, 0.3],
-            [t.handover, 0.2],
-          ].map(([l, r]) => (
-            <div key={l} className="pq-pay-box">
-              <div className="pq-label">{l}</div>
-              <div className="pq-pay-amt">{pct(r)}</div>
-            </div>
           ))}
-        </div>
-
-        <h2 className="pq-h2">{t.terms}</h2>
-        <ul className="pq-terms">
-          {t.termsList.map((s) => (
-            <li key={s}>{s.replace('{w}', num(weeks))}</li>
-          ))}
-        </ul>
-
-        <h2 className="pq-h2">{t.accept}</h2>
-        <div className="pq-sign">
-          <div>
-            <div className="pq-sign-line" />
-            <div className="pq-label">{t.clientSign}</div>
-          </div>
-          <div>
-            <div className="pq-sign-line" />
-            <div className="pq-label">{t.zedSign}</div>
-          </div>
-        </div>
-        <div className="pq-thanks">{t.thanks}</div>
+        </tbody>
+      </table>
+      {chosen.length === 0 && <div className="pq-opt">{t.optLine}</div>}
+      <div className="pq-total">
+        <span>{t.total}</span>
+        <span>{formatBDT(total, lang)}</span>
       </div>
+
+      <div className="pq-two">
+        <div>
+          <h2 className="pq-h2">{t.payment}</h2>
+          <div className="pq-pay">
+            {[
+              [t.kickoff, 0.5],
+              [t.mid, 0.3],
+              [t.handover, 0.2],
+            ].map(([l, r]) => (
+              <div key={l} className="pq-pay-row">
+                <span>{l}</span>
+                <b>{pct(r)}</b>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h2 className="pq-h2">{t.terms}</h2>
+          <ul className="pq-terms">
+            {t.termsList.map((s) => (
+              <li key={s}>{s.replace('{w}', num(weeks))}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="pq-sign">
+        <div>
+          <div className="pq-sign-line" />
+          <div className="pq-label">{t.clientSign}</div>
+        </div>
+        <div>
+          <div className="pq-sign-line" />
+          <div className="pq-label">{t.zedSign}</div>
+        </div>
+      </div>
+      <div className="pq-thanks">{t.thanks}</div>
     </div>
   );
 }

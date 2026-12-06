@@ -1,7 +1,7 @@
 export const AGENCY_INFO = {
   name: 'ZED Studio',
-  basePriceBDT: 40000,
-  deliveryWeeks: 6,
+  basePriceBDT: 45000,
+  deliveryWeeks: 3,
   revisionRounds: 3,
   strategySessions: 5,
   fileSupportYears: 1,
@@ -32,10 +32,10 @@ export const UI_COPY = {
     heroTitleAccent: 'Launching',
     heroTitleLine2: 'Proposal.',
     heroSubtitle:
-      'A complete 6-week brand strategy, naming, responsive visual identity, and print production package—crafted by ZED Studio to launch your cosmetics brand with luxury market authority.',
+      'A complete 3-week brand strategy, naming, responsive visual identity, and print production package—crafted by ZED Studio to launch your cosmetics brand with luxury market authority.',
     quotationCardLabel: 'Official Quotation · Core Package',
     quotationIncludes: '20 Complete Brand & Print Deliverables Included',
-    quotationMeta: '6 Weeks Delivery · 3 Revisions · 1-Year File Support',
+    quotationMeta: '3 Weeks Delivery · 3 Revisions · 1-Year File Support',
     exploreScopeBtn: 'View All 20 Deliverables',
     customizeBtn: 'Customize Package',
     stats: [
@@ -45,7 +45,7 @@ export const UI_COPY = {
       { num: '20p', label: 'Brand & Print Bible' },
     ],
     // Deliverables Section
-    scopeBadge: 'Included in 40,000 BDT Quotation',
+    scopeBadge: 'Included in 45,000 BDT Quotation',
     scopeTitle: 'What Is Included in Your',
     scopeTitleItalic: 'Core Launch Package',
     scopeDesc:
@@ -92,10 +92,10 @@ export const UI_COPY = {
     heroTitleAccent: 'লঞ্চিং',
     heroTitleLine2: 'প্রপোজাল ও কোটেশন',
     heroSubtitle:
-      'আপনার নতুন কসমেটিকস বা স্কিনকেয়ার ব্র্যান্ডকে প্রিমিয়াম ও আন্তর্জাতিক মানে বাজারে লঞ্চ করার জন্য ZED Studio-র ৬ সপ্তাহের পূর্ণাঙ্গ ব্র্যান্ড স্ট্র্যাটেজি, নামকরণ, রেসপনসিভ লোগো এবং প্রিন্টিং গাইডলাইন প্যাকেজ।',
+      'আপনার নতুন কসমেটিকস বা স্কিনকেয়ার ব্র্যান্ডকে প্রিমিয়াম ও আন্তর্জাতিক মানে বাজারে লঞ্চ করার জন্য ZED Studio-র ৩ সপ্তাহের পূর্ণাঙ্গ ব্র্যান্ড স্ট্র্যাটেজি, নামকরণ, রেসপনসিভ লোগো এবং প্রিন্টিং গাইডলাইন প্যাকেজ।',
     quotationCardLabel: 'অফিসিয়াল কোটেশন · মূল প্যাকেজ',
     quotationIncludes: 'পূর্ণাঙ্গ ২০টি ব্র্যান্ড ও প্রিন্ট ডেলিভারেবল অন্তর্ভুক্ত',
-    quotationMeta: '৬ সপ্তাহ ডেলিভারি · ৩টি রিভিশন · ১ বছর ফাইল সাপোর্ট',
+    quotationMeta: '৩ সপ্তাহ ডেলিভারি · ৩টি রিভিশন · ১ বছর ফাইল সাপোর্ট',
     exploreScopeBtn: '২০টি ডেলিভারেবল দেখুন',
     customizeBtn: 'প্যাকেজ কাস্টমাইজ করুন',
     stats: [
@@ -105,7 +105,7 @@ export const UI_COPY = {
       { num: '২০ পৃষ্ঠা', label: 'ব্র্যান্ড ও প্রিন্ট গাইডবুক' },
     ],
     // Deliverables Section
-    scopeBadge: '৪০,০০০ টাকার মূল কোটেশনে অন্তর্ভুক্ত',
+    scopeBadge: '৪৫,০০০ টাকার মূল কোটেশনে অন্তর্ভুক্ত',
     scopeTitle: 'আপনার মূল প্যাকেজে',
     scopeTitleItalic: 'যা যা থাকছে (২০টি বিষয়)',
     scopeDesc:
@@ -708,15 +708,15 @@ export const CORE_DELIVERABLES = [
     id: 'delivery-time',
     number: { en: '18', bn: '১৮' },
     pillar: 'guidelines',
-    title: { en: 'Delivery Time: 6 Weeks', bn: 'Delivery Time: 6 Weeks (ডেলিভারি সময়: ৬ সপ্তাহ)' },
-    badge: { en: '6-Week Timeline', bn: '৬ সপ্তাহে হস্তান্তর' },
+    title: { en: 'Delivery Time: 3 Weeks', bn: 'Delivery Time: 3 Weeks (ডেলিভারি সময়: ৩ সপ্তাহ)' },
+    badge: { en: '3-Week Timeline', bn: '৩ সপ্তাহে হস্তান্তর' },
     shortDesc: {
-      en: 'Structured 6-week launch schedule taking your cosmetics brand from kickoff to complete master files.',
-      bn: 'কিক-অফ থেকে চূড়ান্ত মাস্টার ফাইল হস্তান্তর পর্যন্ত সুপরিকল্পিত ৬ সপ্তাহের কর্মপরিকল্পনা।',
+      en: 'Structured 3-week launch schedule taking your cosmetics brand from kickoff to complete master files.',
+      bn: 'কিক-অফ থেকে চূড়ান্ত মাস্টার ফাইল হস্তান্তর পর্যন্ত সুপরিকল্পিত ৩ সপ্তাহের কর্মপরিকল্পনা।',
     },
     detailDesc: {
       en: 'Predictable milestone pacing across Strategy, Naming, Visual Identity, and your 20-Page Brand & Print Bible so you can plan manufacturing and launch dates confidently.',
-      bn: 'স্ট্র্যাটেজি, নামকরণ, লোগো সিস্টেম এবং ২০ পৃষ্ঠার গাইডবুক—প্রতিটি ধাপ নির্ধারিত সময়ে সম্পন্ন করে ৬ সপ্তাহের মধ্যে সম্পূর্ণ প্রজেক্ট বুঝিয়ে দেওয়া হয়।',
+      bn: 'স্ট্র্যাটেজি, নামকরণ, লোগো সিস্টেম এবং ২০ পৃষ্ঠার গাইডবুক—প্রতিটি ধাপ নির্ধারিত সময়ে সম্পন্ন করে ৩ সপ্তাহের মধ্যে সম্পূর্ণ প্রজেক্ট বুঝিয়ে দেওয়া হয়।',
     },
     cosmeticsImpact: {
       en: 'Lets you align packaging production and marketing launch dates with confidence.',
@@ -726,12 +726,12 @@ export const CORE_DELIVERABLES = [
       en: [
         'Clear Milestone Delivery Schedule',
         'On-Time Weekly Checkpoints',
-        'Complete Master Handover in Week 6',
+        'Complete Master Handover in Week 3',
       ],
       bn: [
         'ধাপে ধাপে সুস্পষ্ট ডেলিভারি শিডিউল',
         'সময়মতো সাপ্তাহিক প্রগ্রেস রিভিউ',
-        '৬ষ্ঠ সপ্তাহে সম্পূর্ণ মাস্টার ফাইল হস্তান্তর',
+        '৩য় সপ্তাহে সম্পূর্ণ মাস্টার ফাইল হস্তান্তর',
       ],
     },
   },
@@ -1031,7 +1031,7 @@ export const PACKAGE_PRESETS = [
     id: 'foundation',
     name: { en: 'Foundation Launch', bn: 'ফাউন্ডেশন লঞ্চ (মূল প্যাকেজ)' },
     subtitle: { en: 'Official Core Quotation', bn: 'অফিসিয়াল মূল কোটেশন' },
-    badge: { en: 'Core Quotation · 40,000 BDT', bn: 'মূল কোটেশন · ৪০,০০০ টাকা' },
+    badge: { en: 'Core Quotation · 45,000 BDT', bn: 'মূল কোটেশন · ৪৫,০০০ টাকা' },
     addonIds: [],
     description: {
       en: 'Complete 20-point Cosmetics Brand Launching package—Strategy, 5 Name Concepts, 4-Stage Responsive Logo, 20-Page Brand Book & Print Materials Guide.',
@@ -1046,7 +1046,7 @@ export const PACKAGE_PRESETS = [
     badge: { en: 'Most Popular Choice', bn: 'সবচেয়ে জনপ্রিয় প্যাকেজ' },
     addonIds: ['industry-analysis', 'packaging-3sku', 'social-cover-kit'],
     description: {
-      en: 'Everything in Core (40,000 BDT) PLUS Competitor Analysis, Print-Ready Packaging for 3 Products, and your Social Media Launch Visual Kit.',
+      en: 'Everything in Core (45,000 BDT) PLUS Competitor Analysis, Print-Ready Packaging for 3 Products, and your Social Media Launch Visual Kit.',
       bn: 'মূল ২০টি বিষয়ের সাথে যুক্ত থাকছে কম্পিটিটর অ্যানালাইসিস, ৩টি প্রোডাক্টের পূর্ণাঙ্গ বক্স ও লেবেল ডিজাইন এবং সোশ্যাল মিডিয়া লঞ্চ কিট।',
     },
     highlight: true,

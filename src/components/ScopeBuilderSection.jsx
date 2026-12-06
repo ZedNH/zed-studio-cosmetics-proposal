@@ -63,13 +63,13 @@ export default function ScopeBuilderSection({
           ? chosenAddonObjects
               .map((a) => `  + ${a.title.bn} (${formatBDT(a.priceBDT, 'bn')})`)
               .join('\n')
-          : '  • অতিরিক্ত মডিউল নেই (শুধুমাত্র ৪০,০০০ টাকার মূল প্যাকেজ)';
+          : '  • অতিরিক্ত মডিউল নেই (শুধুমাত্র ৪৫,০০০ টাকার মূল প্যাকেজ)';
 
       return [
         `ZED STUDIO — কসমেটিকস ব্র্যান্ড লঞ্চিং প্রপোজাল ও কোটেশন`,
         `ক্লায়েন্ট / ব্র্যান্ড: ${clientName.trim() || 'নতুন কসমেটিকস ব্র্যান্ড'}`,
         `--------------------------------------------`,
-        `✓ মূল কসমেটিকস ব্র্যান্ড লঞ্চিং প্যাকেজ (২০টি ডেলিভারেবল): ৪০,০০০ টাকা`,
+        `✓ মূল কসমেটিকস ব্র্যান্ড লঞ্চিং প্যাকেজ (২০টি ডেলিভারেবল): ৪৫,০০০ টাকা`,
         `নির্বাচিত অতিরিক্ত সার্ভিসসমূহ:`,
         addonLines,
         `--------------------------------------------`,
@@ -86,13 +86,13 @@ export default function ScopeBuilderSection({
         ? chosenAddonObjects
             .map((a) => `  + ${a.title.en} (${formatBDT(a.priceBDT, 'en')})`)
             .join('\n')
-        : '  • None selected (Core 40,000 BDT Package only)';
+        : '  • None selected (Core 45,000 BDT Package only)';
 
     return [
       `ZED STUDIO — COSMETICS BRAND LAUNCHING QUOTATION`,
       `Client / Brand: ${clientName.trim() || 'Prospective Cosmetics Partner'}`,
       `--------------------------------------------`,
-      `✓ Core Cosmetics Brand Launching Package (20 Deliverables): 40,000 BDT`,
+      `✓ Core Cosmetics Brand Launching Package (20 Deliverables): 45,000 BDT`,
       `Selected Optional Upgrades:`,
       addonLines,
       `--------------------------------------------`,
@@ -137,11 +137,11 @@ export default function ScopeBuilderSection({
           <h2 className="font-editorial text-3xl sm:text-5xl lg:text-6xl text-[#111115] leading-[1.1]">
             {lang === 'bn' ? (
               <>
-                আমাদের <span className="text-[#9B7210]">৪০,০০০ টাকার</span> মূল প্যাকেজ—অথবা আপনার প্রয়োজনমতো সাজিয়ে নিন
+                আমাদের <span className="text-[#9B7210]">৪৫,০০০ টাকার</span> মূল প্যাকেজ—অথবা আপনার প্রয়োজনমতো সাজিয়ে নিন
               </>
             ) : (
               <>
-                Start With Our <span className="italic">40,000 BDT</span> Core Quotation—Or Add Extra Options.
+                Start With Our <span className="italic">45,000 BDT</span> Core Quotation—Or Add Extra Options.
               </>
             )}
           </h2>
@@ -266,8 +266,8 @@ export default function ScopeBuilderSection({
                 </h3>
                 <p className="text-xs text-black/55 mt-0.5">
                   {lang === 'bn'
-                    ? 'আপনার মূল ৪০,০০০ টাকার প্যাকেজের সাথে প্রয়োজন অনুযায়ী যেকোনো অপশন যুক্ত বা বাদ দিতে পারেন।'
-                    : 'Customize your proposal by toggling extra services alongside your core 40,000 BDT package.'}
+                    ? 'আপনার মূল ৪৫,০০০ টাকার প্যাকেজের সাথে প্রয়োজন অনুযায়ী যেকোনো অপশন যুক্ত বা বাদ দিতে পারেন।'
+                    : 'Customize your proposal by toggling extra services alongside your core 45,000 BDT package.'}
                 </p>
               </div>
               {selectedAddons.length > 0 && (
@@ -276,7 +276,7 @@ export default function ScopeBuilderSection({
                   onClick={() => setSelectedAddons([])}
                   className="text-xs font-mono-code font-semibold text-black/65 hover:text-black underline cursor-pointer"
                 >
-                  {lang === 'bn' ? 'রিসেট করুন (৪০,০০০ টাকা)' : 'Reset to Core (40,000 BDT)'}
+                  {lang === 'bn' ? 'রিসেট করুন (৪৫,০০০ টাকা)' : 'Reset to Core (45,000 BDT)'}
                 </button>
               )}
             </div>
@@ -435,7 +435,7 @@ export default function ScopeBuilderSection({
                     </div>
                   </div>
                   <div className="font-mono-code text-sm font-semibold text-white shrink-0">
-                    {formatBDT(40000, lang)}
+                    {formatBDT(45000, lang)}
                   </div>
                 </div>
 

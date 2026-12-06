@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
@@ -200,7 +200,7 @@ export default function App() {
                   </div>
                   <div className="sm:text-right">
                     <div className="text-3xl sm:text-4xl font-bold font-mono-code text-[#FFC800] whitespace-nowrap">
-                      {formatBDT(40000, lang)}
+                      {formatBDT(45000, lang)}
                     </div>
                     <div className="text-[11px] text-white/55 mt-0.5">
                       {copy.quotationMeta}
@@ -348,7 +348,7 @@ export default function App() {
           </div>
 
           {/* 20 Deliverable Cards Grid */}
-          <motion.div layout className="grid md:grid-cols-2 gap-3.5 sm:gap-5">
+          <motion.div layout className="grid md:grid-cols-2 items-start gap-3.5 sm:gap-5">
             {filteredDeliverables.map((item) => {
               const isOpen = expandAll || expandedCards.includes(item.id);
               return (
