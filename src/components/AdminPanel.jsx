@@ -63,6 +63,21 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
     setTimeout(() => setCopiedLink(false), 2800);
   };
 
+  const handleShareWhatsAppLink = () => {
+    setConfig(draft);
+    saveLocalConfig(draft);
+    const url = buildShareableClientUrl(draft);
+    const msg = [
+      `*ZED Studio — ${draft.projectTitle.en} Proposal*`,
+      draft.clientName?.trim() ? `Prepared for: ${draft.clientName.trim()}` : '',
+      `View interactive proposal & quotation:`,
+      url,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  };
+
   const handleReset = () => {
     const def = getDefaultConfig();
     setDraft(def);
@@ -1265,23 +1280,34 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
 
             {/* Sticky Footer Controls */}
             <div className="p-4 sm:p-5 bg-white border-t border-[#E5E1D8] space-y-2.5">
-              <div className="flex flex-col sm:flex-row gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-[#192418] hover:bg-[#243422] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-[#192418] hover:bg-[#243422] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
                 >
-                  {savedBanner ? <Check className="w-4 h-4 text-[#C8D8A8]" /> : <Save className="w-4 h-4" />}
-                  {savedBanner ? 'Changes Applied!' : 'Apply & Save Locally'}
+                  {savedBanner ? <Check className="w-3.5 h-3.5 text-[#C8D8A8]" /> : <Save className="w-3.5 h-3.5" />}
+                  {savedBanner ? 'Saved!' : 'Save Locally'}
                 </button>
                 <button
                   type="button"
                   onClick={handleCopyClientLink}
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-[#D5E1BD] hover:bg-[#C6D6A7] text-[#192418] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-[#D5E1BD] hover:bg-[#C6D6A7] text-[#192418] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
                 >
-                  {copiedLink ? <Check className="w-4 h-4" /> : <Link2 className="w-4 h-4" />}
-                  {copiedLink ? 'Custom Client URL Copied!' : 'Copy Custom Client Link'}
+                  {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
+                  {copiedLink ? 'Short Link Copied!' : 'Copy Short Link'}
                 </button>
+                <button
+                  type="button"
+                  onClick={handleShareWhatsAppLink}
+                  className="py-2.5 px-3 rounded-xl bg-[#EDF2E3] hover:bg-[#DCE7C8] border border-[#C6D6A7] text-[#1F3017] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+                >
+                  <Link2 className="w-3.5 h-3.5" />
+                  Share on WhatsApp
+                </button>
+              </div>
+              <div className="px-2.5 py-1.5 rounded-lg bg-[#F7F5F0] border border-[#E5E2D9] text-[10px] font-mono-code text-[#556052] truncate">
+                {buildShareableClientUrl(draft)}
               </div>
               <div className="flex items-center justify-between text-[11px] text-[#666F63]">
                 <span>

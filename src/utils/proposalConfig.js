@@ -133,47 +133,78 @@ function fromBase64Url(b64) {
   return new TextDecoder().decode(bytes);
 }
 
+const THEME_SHORT = { botanical: 'g', obsidian: 'o', burgundy: 'r', navy: 'n' };
+const THEME_LONG = { g: 'botanical', o: 'obsidian', r: 'burgundy', n: 'navy' };
+
+/**
+ * Ultra-short clean query encoder:
+ * e.g. https://.../?c=Aura&b=42000&w=3&in=0
+ * Falls back to compact &x= ONLY when custom free-text items/edits exist.
+ */
 export function buildShareableClientUrl(config) {
   const def = getDefaultConfig();
-  const payload = {};
+  const params = new URLSearchParams();
+  const extra = {};
 
-  if (config.clientName) payload.cn = config.clientName;
-  if (config.clientTagline) payload.ct = config.clientTagline;
-  // Only include clientLogo in URL if it is an external http(s) URL (data URLs stay in localStorage/PDF to keep links short)
+  if (config.clientName?.trim()) params.set('c', config.clientName.trim());
+  if (config.basePriceBDT !== def.basePriceBDT) params.set('b', String(config.basePriceBDT));
+  if (config.deliveryWeeks !== def.deliveryWeeks) params.set('w', String(config.deliveryWeeks));
+  if (config.discountBDT > 0) params.set('d', String(config.discountBDT));
+  if (config.revisionRounds !== def.revisionRounds) params.set('r', String(config.revisionRounds));
+  if (config.themeId !== def.themeId) params.set('t', THEME_SHORT[config.themeId] || config.themeId);
+  if (config.currency !== def.currency) params.set('cur', config.currency);
+  if (config.defaultLang !== def.defaultLang) params.set('l', config.defaultLang);
   if (config.clientLogo && /^https?:\/\//i.test(config.clientLogo)) {
-    payload.cl = config.clientLogo;
-  }
-  if (config.quotationRef) payload.qr = config.quotationRef;
-  if (config.validityDays !== def.validityDays) payload.vd = config.validityDays;
-  if (config.agencyWhatsApp) payload.wa = config.agencyWhatsApp;
-  if (config.agencyEmail) payload.em = config.agencyEmail;
-  if (config.themeId !== def.themeId) payload.th = config.themeId;
-  if (config.currency !== def.currency) payload.cu = config.currency;
-  if (config.discountBDT > 0) {
-    payload.dc = config.discountBDT;
-    if (config.discountLabel !== def.discountLabel) payload.dl = config.discountLabel;
-  }
-  if (JSON.stringify(config.paymentSplit) !== JSON.stringify(def.paymentSplit)) {
-    payload.ps = config.paymentSplit;
-  }
-  if (config.defaultLang !== def.defaultLang) payload.lg = config.defaultLang;
-  if (JSON.stringify(config.sections) !== JSON.stringify(def.sections)) {
-    payload.sc = config.sections;
+    params.set('logo', config.clientLogo);
   }
 
-  if (config.projectTitle.en !== def.projectTitle.en) payload.te = config.projectTitle.en;
-  if (config.projectTitle.bn !== def.projectTitle.bn) payload.tb = config.projectTitle.bn;
-  if (config.subtitle.en !== def.subtitle.en) payload.se = config.subtitle.en;
-  if (config.subtitle.bn !== def.subtitle.bn) payload.sb = config.subtitle.bn;
-  if (config.basePriceBDT !== def.basePriceBDT) payload.bp = config.basePriceBDT;
-  if (config.deliveryWeeks !== def.deliveryWeeks) payload.dw = config.deliveryWeeks;
-  if (config.revisionRounds !== def.revisionRounds) payload.rr = config.revisionRounds;
-  if (config.strategySessions !== def.strategySessions) payload.ss = config.strategySessions;
-  if (config.fileSupportYears !== def.fileSupportYears) payload.fs = config.fileSupportYears;
+  // Hidden core items by compact index
+  const offCore = [];
+  def.deliverables.forEach((orig, idx) => {
+    const cur = config.deliverables.find((d) => d.id === orig.id);
+    if (!cur || !cur.enabled) offCore.push(idx);
+  });
+  if (offCore.length) params.set('off', offCore.join(','));
 
-  const delivDiff = {};
+  // Promoted add-ons by compact index (instead of serializing full text!)
+  const promotedIdx = [];
+  def.addons.forEach((orig, idx) => {
+    if (config.deliverables.some((d) => d.fromAddonId === orig.id && d.enabled)) {
+      promotedIdx.push(idx);
+    }
+  });
+  if (promotedIdx.length) params.set('in', promotedIdx.join(','));
+
+  // Hidden add-ons (excluding ones already promoted via `in`)
+  const offAddons = [];
+  const priceOverrides = [];
+  def.addons.forEach((orig, idx) => {
+    const cur = config.addons.find((a) => a.id === orig.id);
+    const isPromoted = promotedIdx.includes(idx);
+    if ((!cur || !cur.enabled) && !isPromoted) offAddons.push(idx);
+    if (cur && cur.priceBDT !== orig.priceBDT) priceOverrides.push(`${idx}:${cur.priceBDT}`);
+  });
+  if (offAddons.length) params.set('aoff', offAddons.join(','));
+  if (priceOverrides.length) params.set('ap', priceOverrides.join(','));
+
+  // Only pack extra JSON if there are custom text edits or brand-new custom items
+  if (config.clientTagline) extra.ct = config.clientTagline;
+  if (config.quotationRef) extra.qr = config.quotationRef;
+  if (config.validityDays !== def.validityDays) extra.vd = config.validityDays;
+  if (config.agencyWhatsApp) extra.wa = config.agencyWhatsApp;
+  if (config.agencyEmail) extra.em = config.agencyEmail;
+  if (config.discountBDT > 0 && config.discountLabel !== def.discountLabel) extra.dl = config.discountLabel;
+  if (JSON.stringify(config.paymentSplit) !== JSON.stringify(def.paymentSplit)) extra.ps = config.paymentSplit;
+  if (JSON.stringify(config.sections) !== JSON.stringify(def.sections)) extra.sc = config.sections;
+  if (config.projectTitle.en !== def.projectTitle.en) extra.te = config.projectTitle.en;
+  if (config.projectTitle.bn !== def.projectTitle.bn) extra.tb = config.projectTitle.bn;
+  if (config.subtitle.en !== def.subtitle.en) extra.se = config.subtitle.en;
+  if (config.fileSupportYears !== def.fileSupportYears) extra.fs = config.fileSupportYears;
+
   const customDelivs = [];
+  const delivTextDiff = {};
   config.deliverables.forEach((d) => {
+    if (d.fromAddonId && def.addons.some((o) => o.id === d.fromAddonId)) return; // Already encoded in `in=`!
     const orig = def.deliverables.find((o) => o.id === d.id);
     if (!orig) {
       customDelivs.push({
@@ -181,23 +212,18 @@ export function buildShareableClientUrl(config) {
         v: d.visualId || '',
         p: d.pillar,
         te: d.title.en,
-        tb: d.title.bn,
         de: d.shortDesc.en,
-        db: d.shortDesc.bn,
       });
     } else {
       const ch = {};
-      if (!d.enabled) ch.e = 0;
       if (d.title.en !== orig.title.en) ch.te = d.title.en;
-      if (d.title.bn !== orig.title.bn) ch.tb = d.title.bn;
       if (d.shortDesc.en !== orig.shortDesc.en) ch.de = d.shortDesc.en;
-      if (Object.keys(ch).length) delivDiff[d.id] = ch;
+      if (Object.keys(ch).length) delivTextDiff[d.id] = ch;
     }
   });
-  if (Object.keys(delivDiff).length) payload.dd = delivDiff;
-  if (customDelivs.length) payload.cd = customDelivs;
+  if (Object.keys(delivTextDiff).length) extra.dd = delivTextDiff;
+  if (customDelivs.length) extra.cd = customDelivs;
 
-  const addonDiff = {};
   const customAddons = [];
   config.addons.forEach((a) => {
     const orig = def.addons.find((o) => o.id === a.id);
@@ -207,27 +233,19 @@ export function buildShareableClientUrl(config) {
         pr: a.priceBDT,
         pop: a.popular ? 1 : 0,
         te: a.title.en,
-        tb: a.title.bn,
         de: a.shortDesc.en,
-        db: a.shortDesc.bn,
       });
-    } else {
-      const ch = {};
-      if (!a.enabled) ch.e = 0;
-      if (a.priceBDT !== orig.priceBDT) ch.pr = a.priceBDT;
-      if (a.popular !== orig.popular) ch.pop = a.popular ? 1 : 0;
-      if (a.title.en !== orig.title.en) ch.te = a.title.en;
-      if (a.title.bn !== orig.title.bn) ch.tb = a.title.bn;
-      if (a.shortDesc.en !== orig.shortDesc.en) ch.de = a.shortDesc.en;
-      if (Object.keys(ch).length) addonDiff[a.id] = ch;
     }
   });
-  if (Object.keys(addonDiff).length) payload.ad = addonDiff;
-  if (customAddons.length) payload.ca = customAddons;
+  if (customAddons.length) extra.ca = customAddons;
+
+  if (Object.keys(extra).length > 0) {
+    params.set('x', toBase64Url(JSON.stringify(extra)));
+  }
 
   const baseUrl = `${window.location.origin}${window.location.pathname}`;
-  if (Object.keys(payload).length === 0) return baseUrl;
-  return `${baseUrl}?p=${toBase64Url(JSON.stringify(payload))}`;
+  const qs = params.toString();
+  return qs ? `${baseUrl}?${qs}` : baseUrl;
 }
 
 export function applyDiffToDefault(payload) {
@@ -338,6 +356,86 @@ export function applyDiffToDefault(payload) {
 export function loadInitialConfig() {
   try {
     const params = new URLSearchParams(window.location.search);
+
+    // 1. New ultra-short clean URL format (?c=...&b=...&w=...&in=...)
+    const shortKeys = ['c', 'b', 'w', 'd', 'r', 't', 'cur', 'l', 'logo', 'off', 'in', 'aoff', 'ap', 'x'];
+    const hasShortParams = shortKeys.some((k) => params.has(k));
+    if (hasShortParams) {
+      let cfg = params.has('x')
+        ? applyDiffToDefault(JSON.parse(fromBase64Url(params.get('x'))))
+        : getDefaultConfig();
+
+      if (params.has('c')) cfg.clientName = params.get('c');
+      if (params.has('b')) cfg.basePriceBDT = Math.max(0, Number(params.get('b')) || cfg.basePriceBDT);
+      if (params.has('w')) cfg.deliveryWeeks = Math.max(1, Number(params.get('w')) || cfg.deliveryWeeks);
+      if (params.has('d')) cfg.discountBDT = Math.max(0, Number(params.get('d')) || 0);
+      if (params.has('r')) cfg.revisionRounds = Math.max(1, Number(params.get('r')) || cfg.revisionRounds);
+      if (params.has('t')) {
+        const mapped = THEME_LONG[params.get('t')] || params.get('t');
+        if (THEME_PRESETS[mapped]) cfg.themeId = mapped;
+      }
+      if (params.has('cur')) cfg.currency = params.get('cur');
+      if (params.get('l') === 'en' || params.get('l') === 'bn') cfg.defaultLang = params.get('l');
+      if (params.has('logo')) cfg.clientLogo = params.get('logo');
+
+      if (params.has('off')) {
+        const offSet = new Set(params.get('off').split(',').map((n) => Number(n)));
+        cfg.deliverables = cfg.deliverables.map((d, i) =>
+          offSet.has(i) ? { ...d, enabled: false } : d
+        );
+      }
+
+      if (params.has('in')) {
+        const inIdx = params.get('in').split(',').map((n) => Number(n));
+        inIdx.forEach((idx) => {
+          const addon = cfg.addons[idx];
+          if (!addon) return;
+          const nextNum = String(cfg.deliverables.length + 1).padStart(2, '0');
+          cfg.deliverables.push({
+            id: `addon-core-${addon.id}`,
+            visualId: addon.id,
+            fromAddonId: addon.id,
+            number: { en: nextNum, bn: nextNum },
+            pillar: 'visual',
+            enabled: true,
+            isBonus: true,
+            title: { ...addon.title },
+            badge: { en: 'Included Add-on', bn: 'অন্তর্ভুক্ত অ্যাড-অন' },
+            shortDesc: { ...addon.shortDesc },
+            detailDesc: { ...addon.shortDesc },
+            cosmeticsImpact: {
+              en: 'Included directly inside your custom Core Package by ZED Studio.',
+              bn: 'ZED Studio কর্তৃক আপনার মূল প্যাকেজে সরাসরি অন্তর্ভুক্ত করা হয়েছে।',
+            },
+            deliverables: {
+              en: addon.includedItems?.en || [addon.shortDesc.en],
+              bn: addon.includedItems?.bn || [addon.shortDesc.bn],
+            },
+          });
+          addon.enabled = false;
+        });
+      }
+
+      if (params.has('aoff')) {
+        const aoffSet = new Set(params.get('aoff').split(',').map((n) => Number(n)));
+        cfg.addons = cfg.addons.map((a, i) => (aoffSet.has(i) ? { ...a, enabled: false } : a));
+      }
+
+      if (params.has('ap')) {
+        params.get('ap').split(',').forEach((pair) => {
+          const [idxStr, priceStr] = pair.split(':');
+          const i = Number(idxStr);
+          const pr = Number(priceStr);
+          if (cfg.addons[i] && !Number.isNaN(pr)) {
+            cfg.addons[i] = { ...cfg.addons[i], priceBDT: pr };
+          }
+        });
+      }
+
+      return { config: cfg, isSharedLink: true };
+    }
+
+    // 2. Legacy ?p= support
     const shared = params.get('p');
     if (shared) {
       const parsed = JSON.parse(fromBase64Url(shared));
