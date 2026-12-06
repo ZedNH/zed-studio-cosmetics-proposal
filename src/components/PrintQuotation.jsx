@@ -1,9 +1,6 @@
 import React from 'react';
-import {
-  PILLARS,
-  formatBDT,
-  toBnDigits,
-} from '../data/proposalData';
+import { PILLARS, toBnDigits } from '../data/proposalData';
+import { formatCurrency } from '../utils/proposalConfig';
 
 const TXT = {
   en: {
@@ -14,30 +11,30 @@ const TXT = {
     preparedFor: 'Prepared For',
     project: 'Project',
     validity: 'Valid For',
-    validityVal: '30 days',
     delivery: 'Delivery',
     intro:
       'Thank you for considering ZED Studio. This quotation covers a complete brand strategy, naming, responsive visual identity and print production package to launch your cosmetics brand with a premium market presence.',
     scope: 'Scope of Work — Core Package',
     invest: 'Investment Summary',
-    core: 'Cosmetics Brand Launching — Core Package ({n} deliverables)',
+    core: 'Core Package ({n} deliverables)',
     total: 'TOTAL QUOTATION',
     payment: 'Payment Schedule',
-    kickoff: 'At Kickoff (50%)',
-    mid: 'On Identity Approval (30%)',
-    handover: 'On Final Handover (20%)',
+    kickoff: 'At Kickoff ({p}%)',
+    mid: 'On Identity Approval ({p}%)',
+    handover: 'On Final Handover ({p}%)',
     terms: 'Terms & Inclusions',
     termsList: [
       'Delivery time: {w} weeks from kickoff and first payment.',
       '{s} strategy sessions and {r} rounds of revision included.',
       'Dedicated support manager assigned throughout the project.',
       'Master files backed up & supported for {f} year(s) post-handover.',
-      'All amounts in BDT. Valid for 30 days from date of issue.',
+      'All amounts in {c}. Valid for {v} days from date of issue.',
     ],
     clientSign: 'Client Signature & Date',
     zedSign: 'ZED Studio — Authorized Signature',
     thanks: 'Thank you — we look forward to building your brand.',
     weeks: 'weeks',
+    days: 'days',
     notes: 'Project Notes',
     optLine:
       'Optional add-ons (packaging design, 3D renders, social kit, e-commerce website and more) are available on request.',
@@ -50,30 +47,30 @@ const TXT = {
     preparedFor: 'প্রস্তুত করা হয়েছে',
     project: 'প্রজেক্ট',
     validity: 'মেয়াদ',
-    validityVal: '৩০ দিন',
     delivery: 'ডেলিভারি',
     intro:
       'ZED Studio-কে বিবেচনা করার জন্য ধন্যবাদ। এই কোটেশনে আপনার কসমেটিকস ব্র্যান্ডকে প্রিমিয়ামভাবে বাজারে আনার জন্য পূর্ণাঙ্গ ব্র্যান্ড স্ট্র্যাটেজি, নামকরণ, রেসপনসিভ ভিজ্যুয়াল আইডেন্টিটি ও প্রিন্ট প্রোডাকশন প্যাকেজ অন্তর্ভুক্ত।',
     scope: 'কাজের পরিধি — মূল প্যাকেজ',
     invest: 'বাজেট সারসংক্ষেপ',
-    core: 'কসমেটিকস ব্র্যান্ড লঞ্চিং — মূল প্যাকেজ ({n}টি ডেলিভারেবল)',
+    core: 'মূল প্যাকেজ ({n}টি ডেলিভারেবল)',
     total: 'সর্বমোট কোটেশন',
     payment: 'পেমেন্ট শিডিউল',
-    kickoff: 'কাজ শুরুতে (৫০%)',
-    mid: 'আইডেন্টিটি অনুমোদনে (৩০%)',
-    handover: 'চূড়ান্ত হস্তান্তরে (২০%)',
+    kickoff: 'কাজ শুরুতে ({p}%)',
+    mid: 'আইডেন্টিটি অনুমোদনে ({p}%)',
+    handover: 'চূড়ান্ত হস্তান্তরে ({p}%)',
     terms: 'শর্তাবলি ও অন্তর্ভুক্তি',
     termsList: [
       'ডেলিভারি সময়: কাজ শুরু ও প্রথম পেমেন্ট প্রাপ্তির পর {w} সপ্তাহ।',
       'মূল প্যাকেজে {s}টি স্ট্র্যাটেজি সেশন ও {r}টি রিভিশন রাউন্ড অন্তর্ভুক্ত।',
       'পুরো প্রজেক্টের জন্য একজন ডেডিকেটেড সাপোর্ট ম্যানেজার থাকবেন।',
       'হস্তান্তরের পর {f} বছর মাস্টার ব্র্যান্ড ফাইল ব্যাকআপ ও সাপোর্ট দেওয়া হবে।',
-      'সব পরিমাণ বাংলাদেশি টাকায়। কোটেশনের মেয়াদ ৩০ দিন।',
+      'কোটেশনের মেয়াদ {v} দিন।',
     ],
     clientSign: 'ক্লায়েন্টের স্বাক্ষর ও তারিখ',
     zedSign: 'ZED Studio — অনুমোদিত স্বাক্ষর',
     thanks: 'ধন্যবাদ — আপনার ব্র্যান্ড গড়ে তুলতে আমরা প্রস্তুত।',
     weeks: 'সপ্তাহ',
+    days: 'দিন',
     notes: 'প্রজেক্ট নোট',
     optLine:
       'অতিরিক্ত সার্ভিস (প্যাকেজিং ডিজাইন, ৩ডি রেন্ডার, সোশ্যাল কিট, ই-কমার্স ওয়েবসাইট ইত্যাদি) অনুরোধে পাওয়া যাবে।',
@@ -89,14 +86,17 @@ export default function PrintQuotation({
 }) {
   const t = TXT[lang];
   const num = (n) => (lang === 'bn' ? toBnDigits(n) : String(n));
+  const fmt = (amt) => formatCurrency(amt, lang, config.currency);
 
   const enabledCore = config.deliverables.filter((d) => d.enabled);
   const enabledAddons = config.addons.filter((a) => a.enabled);
   const chosen = enabledAddons.filter((a) => selectedAddons.includes(a.id));
 
-  const total = config.basePriceBDT + chosen.reduce((s, a) => s + a.priceBDT, 0);
+  const netBase = Math.max(0, config.basePriceBDT - (config.discountBDT || 0));
+  const total = netBase + chosen.reduce((s, a) => s + a.priceBDT, 0);
   const extra = chosen.reduce((s, a) => s + (a.extraWeeks || 0), 0);
   const weeks = config.deliveryWeeks + Math.min(4, Math.ceil(extra * 0.65));
+  const split = config.paymentSplit || [50, 30, 20];
 
   const now = new Date();
   const dateStr = now.toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', {
@@ -107,18 +107,24 @@ export default function PrintQuotation({
   const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(
     now.getDate()
   ).padStart(2, '0')}`;
-  const refNo = `ZED-Q-${stamp}`;
-  const pct = (r) => formatBDT(Math.round(total * r), lang);
+  const refNo = config.quotationRef?.trim() || `ZED-Q-${stamp}`;
+  const pct = (r) => fmt(Math.round(total * r));
 
   const displayClient = clientName?.trim() || config.clientName?.trim() || '______________________';
   const pillars = PILLARS.filter((p) => p.id !== 'all');
 
   return (
     <div className="pq-doc hidden print-only">
-      {/* Header */}
+      {/* Header with ZED Studio × Client Logo */}
       <div className="pq-header">
         <div className="pq-brand">
           <img src={`${import.meta.env.BASE_URL}zed-logo.png`} alt="ZED Studio" />
+          {config.clientLogo && (
+            <>
+              <span style={{ fontWeight: 700, color: '#777' }}>×</span>
+              <img src={config.clientLogo} alt={displayClient} />
+            </>
+          )}
           <div>
             <div className="pq-brand-name">ZED STUDIO</div>
             <div className="pq-brand-sub">{t.tagline}</div>
@@ -154,7 +160,9 @@ export default function PrintQuotation({
         </div>
         <div>
           <div className="pq-label">{t.validity}</div>
-          <div className="pq-value">{t.validityVal}</div>
+          <div className="pq-value">
+            {num(config.validityDays || 30)} {t.days}
+          </div>
         </div>
       </div>
 
@@ -193,12 +201,20 @@ export default function PrintQuotation({
         <tbody>
           <tr>
             <td>{t.core.replace('{n}', num(enabledCore.length))}</td>
-            <td className="r">{formatBDT(config.basePriceBDT, lang)}</td>
+            <td className="r">{fmt(config.basePriceBDT)}</td>
           </tr>
+          {config.discountBDT > 0 && (
+            <tr>
+              <td style={{ color: '#2F4F1C', fontWeight: 700 }}>{config.discountLabel}</td>
+              <td className="r" style={{ color: '#2F4F1C' }}>
+                - {fmt(config.discountBDT)}
+              </td>
+            </tr>
+          )}
           {chosen.map((a) => (
             <tr key={a.id}>
               <td>+ {a.title[lang].split(' (')[0]}</td>
-              <td className="r">{formatBDT(a.priceBDT, lang)}</td>
+              <td className="r">{fmt(a.priceBDT)}</td>
             </tr>
           ))}
         </tbody>
@@ -206,7 +222,7 @@ export default function PrintQuotation({
       {chosen.length === 0 && <div className="pq-opt">{t.optLine}</div>}
       <div className="pq-total">
         <span>{t.total}</span>
-        <span>{formatBDT(total, lang)}</span>
+        <span>{fmt(total)}</span>
       </div>
 
       <div className="pq-two">
@@ -214,15 +230,17 @@ export default function PrintQuotation({
           <h2 className="pq-h2">{t.payment}</h2>
           <div className="pq-pay">
             {[
-              [t.kickoff, 0.5],
-              [t.mid, 0.3],
-              [t.handover, 0.2],
-            ].map(([l, r]) => (
-              <div key={l} className="pq-pay-row">
-                <span>{l}</span>
-                <b>{pct(r)}</b>
-              </div>
-            ))}
+              [t.kickoff.replace('{p}', num(split[0])), split[0] / 100],
+              [t.mid.replace('{p}', num(split[1])), split[1] / 100],
+              [t.handover.replace('{p}', num(split[2])), split[2] / 100],
+            ]
+              .filter(([, r]) => r > 0)
+              .map(([l, r]) => (
+                <div key={l} className="pq-pay-row">
+                  <span>{l}</span>
+                  <b>{pct(r)}</b>
+                </div>
+              ))}
           </div>
         </div>
         <div>
@@ -234,7 +252,9 @@ export default function PrintQuotation({
                   .replace('{w}', num(weeks))
                   .replace('{s}', num(config.strategySessions))
                   .replace('{r}', num(config.revisionRounds))
-                  .replace('{f}', num(config.fileSupportYears))}
+                  .replace('{f}', num(config.fileSupportYears))
+                  .replace('{c}', config.currency || 'BDT')
+                  .replace('{v}', num(config.validityDays || 30))}
               </li>
             ))}
           </ul>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -14,22 +14,34 @@ import {
   Eye,
   EyeOff,
   Star,
+  Upload,
+  Image as ImageIcon,
+  FolderOpen,
+  Download,
+  Palette,
+  Building2,
 } from 'lucide-react';
 import {
+  THEME_PRESETS,
   getDefaultConfig,
   buildShareableClientUrl,
   saveLocalConfig,
   clearLocalConfig,
+  loadSavedProfiles,
+  persistSavedProfiles,
+  formatCurrency,
 } from '../utils/proposalConfig';
-import { formatBDT } from '../data/proposalData';
 
 export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
-  const [tab, setTab] = useState('general'); // 'general' | 'deliverables' | 'addons'
+  const [tab, setTab] = useState('client'); // 'client' | 'pricing' | 'deliverables' | 'addons' | 'vault'
   const [draft, setDraft] = useState(config);
   const [copiedLink, setCopiedLink] = useState(false);
   const [savedBanner, setSavedBanner] = useState(false);
+  const [profiles, setProfiles] = useState(() => loadSavedProfiles());
+  const [profileLabel, setProfileLabel] = useState('');
+  const logoFileRef = useRef(null);
+  const jsonFileRef = useRef(null);
 
-  // Sync draft when opening
   React.useEffect(() => {
     if (isOpen) setDraft(config);
   }, [isOpen, config]);
@@ -57,6 +69,98 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
     clearLocalConfig();
   };
 
+  const handleLogoUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new window.Image();
+      img.onload = () => {
+        // Resize cleanly to max 240px wide so localStorage stays lightweight
+        const maxDim = 240;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/png');
+        setDraft((prev) => ({ ...prev, clientLogo: dataUrl }));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleSaveProfile = () => {
+    const label =
+      profileLabel.trim() ||
+      `${draft.clientName.trim() || 'Client Proposal'} — ${formatCurrency(
+        Math.max(0, draft.basePriceBDT - (draft.discountBDT || 0)),
+        'en',
+        draft.currency
+      )}`;
+    const next = [
+      {
+        id: `prof-${Date.now()}`,
+        label,
+        savedAt: new Date().toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        }),
+        config: draft,
+      },
+      ...profiles,
+    ];
+    setProfiles(next);
+    persistSavedProfiles(next);
+    setProfileLabel('');
+  };
+
+  const handleLoadProfile = (prof) => {
+    const merged = { ...getDefaultConfig(), ...prof.config };
+    setDraft(merged);
+    setConfig(merged);
+    saveLocalConfig(merged);
+  };
+
+  const handleDeleteProfile = (id) => {
+    const next = profiles.filter((p) => p.id !== id);
+    setProfiles(next);
+    persistSavedProfiles(next);
+  };
+
+  const handleExportJson = () => {
+    const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `zed-proposal-${(draft.clientName || 'default').toLowerCase().replace(/\s+/g, '-')}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportJson = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        const merged = { ...getDefaultConfig(), ...parsed };
+        setDraft(merged);
+        setConfig(merged);
+        saveLocalConfig(merged);
+      } catch {
+        // invalid json ignored
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
   const updateDeliverable = (id, patch) => {
     setDraft((prev) => ({
       ...prev,
@@ -79,15 +183,15 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
           title: { en: 'New Custom Deliverable', bn: 'নতুন কাস্টম ডেলিভারেবল' },
           badge: { en: 'Custom', bn: 'কাস্টম' },
           shortDesc: {
-            en: 'Describe what ZED Studio will deliver for this client.',
-            bn: 'এই ডেলিভারেবলের সংক্ষিপ্ত বিবরণ লিখুন।',
+            en: 'Tailored deliverable crafted specifically for this client.',
+            bn: 'ক্লায়েন্টের বিশেষ প্রয়োজনের জন্য প্রস্তুতকৃত ডেলিভারেবল।',
           },
           detailDesc: {
             en: 'Tailored deliverable crafted specifically for this client proposal.',
             bn: 'ক্লায়েন্টের বিশেষ প্রয়োজনের জন্য প্রস্তুতকৃত ডেলিভারেবল।',
           },
           cosmeticsImpact: {
-            en: 'Directly supports your cosmetics launch objectives.',
+            en: 'Directly supports your brand launch objectives.',
             bn: 'আপনার ব্র্যান্ড লঞ্চের লক্ষ্য পূরণে সহায়ক।',
           },
           deliverables: {
@@ -96,13 +200,6 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
           },
         },
       ],
-    }));
-  };
-
-  const removeCustomDeliverable = (id) => {
-    setDraft((prev) => ({
-      ...prev,
-      deliverables: prev.deliverables.filter((d) => d.id !== id),
     }));
   };
 
@@ -133,29 +230,22 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
             bn: 'ক্লায়েন্টের জন্য অতিরিক্ত কাস্টম সার্ভিস।',
           },
           includedItems: {
-            en: ['Custom Scope Item 1', 'Custom Scope Item 2', 'Final Master Files'],
-            bn: ['কাস্টম আইটেম ১', 'কাস্টম আইটেম ২', 'মাস্টার ফাইল হস্তান্তর'],
+            en: ['Custom Scope Item 1', 'Custom Scope Item 2', 'Master Files'],
+            bn: ['কাস্টম আইটেম ১', 'কাস্টম আইটেম ২', 'মাস্টার ফাইল'],
           },
         },
       ],
     }));
   };
 
-  const removeCustomAddon = (id) => {
-    setDraft((prev) => ({
-      ...prev,
-      addons: prev.addons.filter((a) => a.id !== id),
-    }));
-  };
-
   const enabledDelivCount = draft.deliverables.filter((d) => d.enabled).length;
   const enabledAddonCount = draft.addons.filter((a) => a.enabled).length;
+  const netBasePrice = Math.max(0, draft.basePriceBDT - (draft.discountBDT || 0));
 
   return (
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-[100] flex justify-end no-print">
-          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -164,7 +254,6 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
             className="absolute inset-0 bg-[#101810]/65 backdrop-blur-sm"
           />
 
-          {/* Slide-over Drawer */}
           <motion.div
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
@@ -174,7 +263,7 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
           >
             {/* Header */}
             <div className="px-5 sm:px-6 py-4 bg-[#192418] text-white flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-[#FAF8F4] p-1.5 flex items-center justify-center shrink-0">
                   <img
                     src={`${import.meta.env.BASE_URL}zed-logo.png`}
@@ -182,33 +271,35 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                     className="w-full h-full object-contain"
                   />
                 </div>
-                <div>
-                  <div className="font-bold text-sm sm:text-base tracking-wide flex items-center gap-2">
-                    ZED Studio · Admin Panel
+                <div className="min-w-0">
+                  <div className="font-bold text-sm sm:text-base tracking-wide flex items-center gap-2 truncate">
+                    <span>ZED Studio · Admin Control</span>
                     <span className="px-2 py-0.5 rounded-full bg-[#C8D8A8]/20 text-[#D7E6B8] text-[10px] font-mono-code">
-                      Client Editor
+                      Pro
                     </span>
                   </div>
-                  <div className="text-[11px] text-white/60">
-                    Customize pricing, deliverables & add-ons per client, then copy their unique link
+                  <div className="text-[11px] text-white/60 truncate">
+                    Client logos, custom pricing, discounts, themes, items & shareable links
                   </div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Tabs */}
-            <div className="px-5 sm:px-6 py-3 bg-white border-b border-[#E5E1D8] flex items-center gap-2 overflow-x-auto no-scrollbar">
+            {/* 5-Tab Bar */}
+            <div className="px-4 sm:px-6 py-2.5 bg-white border-b border-[#E5E1D8] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               {[
-                { id: 'general', label: 'Package & Client', icon: Sliders },
-                { id: 'deliverables', label: `Core Items (${enabledDelivCount})`, icon: Package },
+                { id: 'client', label: 'Client & Logo', icon: Building2 },
+                { id: 'pricing', label: 'Pricing & Theme', icon: Sliders },
+                { id: 'deliverables', label: `Core (${enabledDelivCount})`, icon: Package },
                 { id: 'addons', label: `Add-ons (${enabledAddonCount})`, icon: Layers },
+                { id: 'vault', label: `Clients (${profiles.length})`, icon: FolderOpen },
               ].map((t) => {
                 const Icon = t.icon;
                 const active = tab === t.id;
@@ -217,7 +308,7 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                     key={t.id}
                     type="button"
                     onClick={() => setTab(t.id)}
-                    className={`px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${
+                    className={`px-3 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer shrink-0 ${
                       active
                         ? 'bg-[#3C4F29] text-white shadow-sm'
                         : 'bg-[#F2EFE8] text-[#3F483C] hover:bg-[#E7E3D9]'
@@ -232,26 +323,112 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
 
             {/* Body */}
             <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
-              {/* TAB 1: GENERAL */}
-              {tab === 'general' && (
+              {/* =========================================================
+                  TAB 1: CLIENT & LOGO BRANDING
+              ========================================================= */}
+              {tab === 'client' && (
                 <div className="space-y-4">
+                  {/* Client Logo Upload & URL Card */}
                   <div className="rounded-2xl bg-white border border-[#E5E1D8] p-4 sm:p-5 space-y-4">
-                    <h3 className="font-bold text-sm text-[#1A2318]">Client & Proposal Details</h3>
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-bold text-sm text-[#1A2318] flex items-center gap-2">
+                        <ImageIcon className="w-4 h-4 text-[#3C4F29]" />
+                        Client Logo Co-Branding
+                      </h3>
+                      {draft.clientLogo && (
+                        <button
+                          type="button"
+                          onClick={() => setDraft({ ...draft, clientLogo: '' })}
+                          className="text-xs text-red-600 hover:underline font-medium cursor-pointer"
+                        >
+                          Remove Logo
+                        </button>
+                      )}
+                    </div>
 
-                    <div className="grid sm:grid-cols-2 gap-3.5">
+                    <div className="flex flex-col sm:flex-row items-center gap-4 p-3.5 rounded-xl bg-[#F7F5F0] border border-[#E5E2D9]">
+                      {/* Co-Brand Preview Lockup */}
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <div className="w-11 h-11 rounded-xl bg-white border border-[#E2DFD6] p-1.5 flex items-center justify-center">
+                          <img
+                            src={`${import.meta.env.BASE_URL}zed-logo.png`}
+                            alt="ZED Studio"
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                        <span className="text-xs font-bold text-[#7A8477]">×</span>
+                        <div className="w-11 h-11 rounded-xl bg-white border border-dashed border-[#BFC9B0] p-1.5 flex items-center justify-center overflow-hidden">
+                          {draft.clientLogo ? (
+                            <img
+                              src={draft.clientLogo}
+                              alt="Client Logo Preview"
+                              className="w-full h-full object-contain"
+                            />
+                          ) : (
+                            <span className="text-[9px] text-center text-[#8B9488] leading-tight">
+                              Client Logo
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex-1 w-full space-y-2">
+                        <div className="flex flex-wrap gap-2">
+                          <input
+                            ref={logoFileRef}
+                            type="file"
+                            accept="image/*"
+                            onChange={handleLogoUpload}
+                            className="hidden"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => logoFileRef.current?.click()}
+                            className="px-3.5 py-2 rounded-xl bg-[#3C4F29] hover:bg-[#2F3F20] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Upload className="w-3.5 h-3.5" />
+                            Upload Client Logo (PNG/SVG/JPG)
+                          </button>
+                        </div>
+                        <input
+                          type="url"
+                          value={draft.clientLogo.startsWith('data:') ? '' : draft.clientLogo}
+                          onChange={(e) => setDraft({ ...draft, clientLogo: e.target.value })}
+                          placeholder="Or paste public logo URL (recommended for shared client links)"
+                          className="w-full px-3 py-1.5 rounded-lg border border-[#DCD8CE] bg-white text-xs focus:outline-none focus:border-[#3C4F29]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Client Details */}
+                  <div className="rounded-2xl bg-white border border-[#E5E1D8] p-4 sm:p-5 space-y-3.5">
+                    <h3 className="font-bold text-sm text-[#1A2318]">Client & Proposal Text</h3>
+                    <div className="grid sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-xs font-semibold text-[#555F51] mb-1">
-                          Client / Brand Name (Shown on Hero & PDF)
+                          Client / Brand Name
                         </label>
                         <input
                           type="text"
                           value={draft.clientName}
                           onChange={(e) => setDraft({ ...draft, clientName: e.target.value })}
                           placeholder="e.g. Aura Botanicals BD"
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm focus:outline-none focus:border-[#3C4F29]"
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm focus:outline-none focus:border-[#3C4F29]"
                         />
                       </div>
-
+                      <div>
+                        <label className="block text-xs font-semibold text-[#555F51] mb-1">
+                          Client Industry / Tagline (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={draft.clientTagline}
+                          onChange={(e) => setDraft({ ...draft, clientTagline: e.target.value })}
+                          placeholder="e.g. Organic Skincare Line"
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm focus:outline-none focus:border-[#3C4F29]"
+                        />
+                      </div>
                       <div>
                         <label className="block text-xs font-semibold text-[#555F51] mb-1">
                           Project Title (English)
@@ -265,7 +442,23 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                               projectTitle: { ...draft.projectTitle, en: e.target.value },
                             })
                           }
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm focus:outline-none focus:border-[#3C4F29]"
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm focus:outline-none focus:border-[#3C4F29]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#555F51] mb-1">
+                          Project Title (বাংলা)
+                        </label>
+                        <input
+                          type="text"
+                          value={draft.projectTitle.bn}
+                          onChange={(e) =>
+                            setDraft({
+                              ...draft,
+                              projectTitle: { ...draft.projectTitle, bn: e.target.value },
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm focus:outline-none focus:border-[#3C4F29]"
                         />
                       </div>
                     </div>
@@ -283,19 +476,72 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                             subtitle: { ...draft.subtitle, en: e.target.value },
                           })
                         }
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm focus:outline-none focus:border-[#3C4F29]"
+                        className="w-full px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-xs sm:text-sm focus:outline-none focus:border-[#3C4F29]"
                       />
                     </div>
                   </div>
 
-                  <div className="rounded-2xl bg-white border border-[#E5E1D8] p-4 sm:p-5 space-y-4">
+                  {/* Direct Agency Contact & Ref */}
+                  <div className="rounded-2xl bg-white border border-[#E5E1D8] p-4 sm:p-5 space-y-3.5">
                     <h3 className="font-bold text-sm text-[#1A2318]">
-                      Pricing, Timeline & Support Settings
+                      Agency Direct Contact & Quotation Ref
                     </h3>
-                    <div className="grid grid-cols-2 gap-3.5">
+                    <div className="grid sm:grid-cols-3 gap-3">
                       <div>
                         <label className="block text-xs font-semibold text-[#555F51] mb-1">
-                          Core Package Price (BDT)
+                          WhatsApp Number
+                        </label>
+                        <input
+                          type="text"
+                          value={draft.agencyWhatsApp}
+                          onChange={(e) => setDraft({ ...draft, agencyWhatsApp: e.target.value })}
+                          placeholder="8801XXXXXXXXX"
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-xs font-mono-code focus:outline-none focus:border-[#3C4F29]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#555F51] mb-1">
+                          Agency Email
+                        </label>
+                        <input
+                          type="email"
+                          value={draft.agencyEmail}
+                          onChange={(e) => setDraft({ ...draft, agencyEmail: e.target.value })}
+                          placeholder="hello@zedstudio.com"
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-xs focus:outline-none focus:border-[#3C4F29]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#555F51] mb-1">
+                          Custom Quote Ref
+                        </label>
+                        <input
+                          type="text"
+                          value={draft.quotationRef}
+                          onChange={(e) => setDraft({ ...draft, quotationRef: e.target.value })}
+                          placeholder="Auto (ZED-Q-...)"
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-xs font-mono-code focus:outline-none focus:border-[#3C4F29]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* =========================================================
+                  TAB 2: PRICING, DISCOUNTS, PAYMENT SPLIT & THEME
+              ========================================================= */}
+              {tab === 'pricing' && (
+                <div className="space-y-4">
+                  {/* Pricing & Discount */}
+                  <div className="rounded-2xl bg-white border border-[#E5E1D8] p-4 sm:p-5 space-y-4">
+                    <h3 className="font-bold text-sm text-[#1A2318]">
+                      Package Pricing, Currency & Discount
+                    </h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#555F51] mb-1">
+                          Core Base Price
                         </label>
                         <input
                           type="number"
@@ -304,26 +550,53 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                           onChange={(e) =>
                             setDraft({ ...draft, basePriceBDT: Math.max(0, Number(e.target.value) || 0) })
                           }
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm font-mono-code font-bold focus:outline-none focus:border-[#3C4F29]"
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm font-mono-code font-bold"
                         />
                       </div>
-
                       <div>
                         <label className="block text-xs font-semibold text-[#555F51] mb-1">
-                          Delivery Time (Weeks)
+                          Currency
+                        </label>
+                        <select
+                          value={draft.currency}
+                          onChange={(e) => setDraft({ ...draft, currency: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm font-semibold"
+                        >
+                          <option value="BDT">BDT (৳ / টাকা)</option>
+                          <option value="USD">USD ($)</option>
+                          <option value="GBP">GBP (£)</option>
+                          <option value="EUR">EUR (€)</option>
+                          <option value="AED">AED</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#555F51] mb-1">
+                          Discount Amount
+                        </label>
+                        <input
+                          type="number"
+                          step={500}
+                          value={draft.discountBDT}
+                          onChange={(e) =>
+                            setDraft({ ...draft, discountBDT: Math.max(0, Number(e.target.value) || 0) })
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm font-mono-code font-bold text-emerald-700"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#555F51] mb-1">
+                          Delivery (Weeks)
                         </label>
                         <input
                           type="number"
                           min={1}
-                          max={24}
                           value={draft.deliveryWeeks}
                           onChange={(e) =>
                             setDraft({ ...draft, deliveryWeeks: Math.max(1, Number(e.target.value) || 1) })
                           }
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm font-mono-code font-bold focus:outline-none focus:border-[#3C4F29]"
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm font-mono-code font-bold"
                         />
                       </div>
-
                       <div>
                         <label className="block text-xs font-semibold text-[#555F51] mb-1">
                           Revision Rounds
@@ -331,47 +604,161 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                         <input
                           type="number"
                           min={1}
-                          max={10}
                           value={draft.revisionRounds}
                           onChange={(e) =>
                             setDraft({ ...draft, revisionRounds: Math.max(1, Number(e.target.value) || 1) })
                           }
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm font-mono-code font-bold focus:outline-none focus:border-[#3C4F29]"
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm font-mono-code font-bold"
                         />
                       </div>
-
                       <div>
                         <label className="block text-xs font-semibold text-[#555F51] mb-1">
-                          File Support (Years)
+                          Validity (Days)
                         </label>
                         <input
                           type="number"
                           min={1}
-                          max={5}
-                          value={draft.fileSupportYears}
+                          value={draft.validityDays}
                           onChange={(e) =>
-                            setDraft({ ...draft, fileSupportYears: Math.max(1, Number(e.target.value) || 1) })
+                            setDraft({ ...draft, validityDays: Math.max(1, Number(e.target.value) || 1) })
                           }
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm font-mono-code font-bold focus:outline-none focus:border-[#3C4F29]"
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-sm font-mono-code font-bold"
                         />
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-[#EDF2E3] border border-[#CFE0B4] text-xs text-[#24331C]">
-                      <strong>Tip:</strong> After editing a package for a client, click{' '}
-                      <strong>“Copy Custom Client Link”</strong> below. Sending that URL gives that
-                      specific client their own tailored pricing & scope without changing other clients’ links.
+                    {draft.discountBDT > 0 && (
+                      <div>
+                        <label className="block text-xs font-semibold text-[#555F51] mb-1">
+                          Discount Badge Label
+                        </label>
+                        <input
+                          type="text"
+                          value={draft.discountLabel}
+                          onChange={(e) => setDraft({ ...draft, discountLabel: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-xs"
+                        />
+                      </div>
+                    )}
+
+                    {/* Payment Split */}
+                    <div className="pt-2 border-t border-[#ECE9E0]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <label className="text-xs font-semibold text-[#555F51]">
+                          Payment Milestone Split (%)
+                        </label>
+                        <div className="flex gap-1.5">
+                          {[
+                            [50, 30, 20],
+                            [40, 40, 20],
+                            [50, 50, 0],
+                          ].map((arr) => (
+                            <button
+                              key={arr.join('-')}
+                              type="button"
+                              onClick={() => setDraft({ ...draft, paymentSplit: arr })}
+                              className="px-2 py-0.5 rounded bg-[#F2EFE8] hover:bg-[#E4E0D5] text-[10px] font-mono-code font-semibold cursor-pointer"
+                            >
+                              {arr.join('/')}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2.5">
+                        {['Kickoff %', 'Midpoint %', 'Handover %'].map((lbl, idx) => (
+                          <div key={lbl}>
+                            <span className="text-[10px] text-[#6B7468]">{lbl}</span>
+                            <input
+                              type="number"
+                              min={0}
+                              max={100}
+                              value={draft.paymentSplit[idx]}
+                              onChange={(e) => {
+                                const next = [...draft.paymentSplit];
+                                next[idx] = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                                setDraft({ ...draft, paymentSplit: next });
+                              }}
+                              className="w-full mt-0.5 px-3 py-1.5 rounded-lg border border-[#DCD8CE] bg-[#FAF9F6] text-xs font-mono-code font-bold"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Theme & Section Visibility */}
+                  <div className="rounded-2xl bg-white border border-[#E5E1D8] p-4 sm:p-5 space-y-4">
+                    <h3 className="font-bold text-sm text-[#1A2318] flex items-center gap-2">
+                      <Palette className="w-4 h-4 text-[#3C4F29]" />
+                      Color Theme & Visible Sections
+                    </h3>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      {Object.values(THEME_PRESETS).map((th) => {
+                        const active = draft.themeId === th.id;
+                        return (
+                          <button
+                            key={th.id}
+                            type="button"
+                            onClick={() => setDraft({ ...draft, themeId: th.id })}
+                            className={`p-2.5 rounded-xl border text-left transition cursor-pointer flex items-center gap-2 ${
+                              active
+                                ? 'border-[#1A2418] bg-[#F4F2EC] ring-1 ring-[#1A2418]'
+                                : 'border-[#E2DFD6] hover:border-[#BFC9B0]'
+                            }`}
+                          >
+                            <span
+                              className="w-5 h-5 rounded-full shrink-0 border border-black/15"
+                              style={{ background: th.swatch }}
+                            />
+                            <span className="text-[11px] font-semibold leading-tight">{th.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-[#ECE9E0]">
+                      {[
+                        ['projectFlow', 'Project Flow Ribbon'],
+                        ['visualStudio', 'Visual Logo & Book Lab'],
+                        ['addons', 'Add-on Packages Section'],
+                        ['langToggle', 'EN / বাংলা Switcher'],
+                      ].map(([key, label]) => {
+                        const on = draft.sections?.[key] !== false;
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() =>
+                              setDraft({
+                                ...draft,
+                                sections: { ...draft.sections, [key]: !on },
+                              })
+                            }
+                            className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center justify-between transition cursor-pointer ${
+                              on
+                                ? 'bg-[#EDF2E3] border-[#C6D6A8] text-[#1F3017]'
+                                : 'bg-[#F5F3EE] border-[#E2DFD6] text-[#7A8277]'
+                            }`}
+                          >
+                            <span>{label}</span>
+                            {on ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* TAB 2: CORE DELIVERABLES */}
+              {/* =========================================================
+                  TAB 3: CORE DELIVERABLES
+              ========================================================= */}
               {tab === 'deliverables' && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <p className="text-xs text-[#5A6356]">
-                      Toggle items on/off or edit titles & descriptions for this client.
+                      Toggle items on/off or edit titles & hover descriptions.
                     </p>
                     <button
                       type="button"
@@ -413,7 +800,12 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                             {isCustom && (
                               <button
                                 type="button"
-                                onClick={() => removeCustomDeliverable(d.id)}
+                                onClick={() =>
+                                  setDraft((prev) => ({
+                                    ...prev,
+                                    deliverables: prev.deliverables.filter((x) => x.id !== d.id),
+                                  }))
+                                }
                                 className="p-1 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -452,7 +844,9 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                 </div>
               )}
 
-              {/* TAB 3: ADD-ONS */}
+              {/* =========================================================
+                  TAB 4: ADD-ONS
+              ========================================================= */}
               {tab === 'addons' && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -481,7 +875,7 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-mono-code font-bold text-[#3C4F29]">
-                            + {formatBDT(a.priceBDT, 'en')}
+                            + {formatCurrency(a.priceBDT, 'en', draft.currency)}
                           </span>
                           <div className="flex items-center gap-1.5">
                             <button
@@ -510,7 +904,12 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                             {isCustom && (
                               <button
                                 type="button"
-                                onClick={() => removeCustomAddon(a.id)}
+                                onClick={() =>
+                                  setDraft((prev) => ({
+                                    ...prev,
+                                    addons: prev.addons.filter((x) => x.id !== a.id),
+                                  }))
+                                }
                                 className="p-1 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -539,7 +938,7 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                               })
                             }
                             className="px-3 py-1.5 rounded-lg border border-[#E0DCD2] bg-[#FAF9F6] text-xs font-mono-code font-bold"
-                            placeholder="Price BDT"
+                            placeholder="Price"
                           />
                         </div>
                         <input
@@ -556,6 +955,105 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                       </div>
                     );
                   })}
+                </div>
+              )}
+
+              {/* =========================================================
+                  TAB 5: SAVED CLIENT PROFILES & JSON BACKUP
+              ========================================================= */}
+              {tab === 'vault' && (
+                <div className="space-y-4">
+                  <div className="rounded-2xl bg-white border border-[#E5E1D8] p-4 space-y-3">
+                    <h3 className="font-bold text-sm text-[#1A2318]">
+                      Save Current Setup as Client Profile
+                    </h3>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={profileLabel}
+                        onChange={(e) => setProfileLabel(e.target.value)}
+                        placeholder="e.g. Noor Skincare — 45k Launch"
+                        className="flex-1 px-3 py-2 rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] text-xs sm:text-sm"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleSaveProfile}
+                        className="px-4 py-2 rounded-xl bg-[#3C4F29] text-white text-xs font-semibold hover:bg-[#2F3F20] cursor-pointer shrink-0"
+                      >
+                        Save Profile
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Profile List */}
+                  <div className="space-y-2.5">
+                    {profiles.length === 0 ? (
+                      <div className="rounded-2xl border border-dashed border-[#D3CFC4] p-6 text-center text-xs text-[#6B7468]">
+                        No saved client profiles yet. Customize a proposal and save it above to reuse anytime.
+                      </div>
+                    ) : (
+                      profiles.map((p) => (
+                        <div
+                          key={p.id}
+                          className="rounded-2xl bg-white border border-[#E2DFD6] p-3.5 flex items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-bold text-sm text-[#1A2418] truncate">{p.label}</div>
+                            <div className="text-[11px] text-[#6B7468]">Saved {p.savedAt}</div>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleLoadProfile(p)}
+                              className="px-3 py-1.5 rounded-lg bg-[#EDF2E3] hover:bg-[#DDE7CB] text-[#24341C] text-xs font-bold cursor-pointer"
+                            >
+                              Load
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteProfile(p.id)}
+                              className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  {/* JSON Export / Import */}
+                  <div className="rounded-2xl bg-white border border-[#E5E1D8] p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div className="font-bold text-xs text-[#1A2318]">Export / Import Config JSON</div>
+                      <div className="text-[11px] text-[#6B7468]">
+                        Transfer client setups between devices
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        ref={jsonFileRef}
+                        type="file"
+                        accept="application/json"
+                        onChange={handleImportJson}
+                        className="hidden"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleExportJson}
+                        className="px-3 py-1.5 rounded-lg border border-[#DCD8CE] text-xs font-semibold inline-flex items-center gap-1 hover:bg-[#F4F2EC] cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" /> Export
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => jsonFileRef.current?.click()}
+                        className="px-3 py-1.5 rounded-lg border border-[#DCD8CE] text-xs font-semibold inline-flex items-center gap-1 hover:bg-[#F4F2EC] cursor-pointer"
+                      >
+                        <Upload className="w-3.5 h-3.5" /> Import
+                      </button>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
@@ -582,8 +1080,8 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
               </div>
               <div className="flex items-center justify-between text-[11px] text-[#666F63]">
                 <span>
-                  Base: <strong>{formatBDT(draft.basePriceBDT, 'en')}</strong> · {draft.deliveryWeeks} Weeks ·{' '}
-                  {enabledDelivCount} Core Items
+                  Net Core: <strong>{formatCurrency(netBasePrice, 'en', draft.currency)}</strong> ·{' '}
+                  {draft.deliveryWeeks}w · {enabledDelivCount} Items
                 </span>
                 <button
                   type="button"

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Sparkles,
   Check,
   Copy,
   Printer,
@@ -13,13 +12,16 @@ import {
   Clock,
   ShieldCheck,
   CheckCircle2,
+  MessageCircle,
 } from 'lucide-react';
 import ItemVisual from './ItemVisuals';
-import { formatBDT, toBnDigits } from '../data/proposalData';
+import { toBnDigits } from '../data/proposalData';
+import { formatCurrency } from '../utils/proposalConfig';
 
 export default function ScopeBuilderSection({
   lang,
   config,
+  theme,
   selectedAddons,
   setSelectedAddons,
   clientName,
@@ -32,6 +34,7 @@ export default function ScopeBuilderSection({
 
   const enabledCore = config.deliverables.filter((d) => d.enabled);
   const enabledAddons = config.addons.filter((a) => a.enabled);
+  const fmt = (amt) => formatCurrency(amt, lang, config.currency);
 
   const toggleAddon = (id) => {
     setSelectedAddons((prev) =>
@@ -42,33 +45,36 @@ export default function ScopeBuilderSection({
   const chosenAddonObjects = enabledAddons.filter((a) =>
     selectedAddons.includes(a.id)
   );
-  const addonsTotalBDT = chosenAddonObjects.reduce((sum, a) => sum + a.priceBDT, 0);
-  const grandTotalBDT = config.basePriceBDT + addonsTotalBDT;
+  const addonsTotal = chosenAddonObjects.reduce((sum, a) => sum + a.priceBDT, 0);
+  const netBase = Math.max(0, config.basePriceBDT - (config.discountBDT || 0));
+  const grandTotal = netBase + addonsTotal;
 
   const extraWeeksRaw = chosenAddonObjects.reduce((sum, a) => sum + (a.extraWeeks || 0), 0);
   const estimatedWeeks =
     config.deliveryWeeks + Math.min(4, Math.ceil(extraWeeksRaw * 0.65));
 
   const effectiveClient = clientName.trim() || config.clientName.trim();
+  const split = config.paymentSplit || [50, 30, 20];
 
   const buildSummaryText = () => {
     if (lang === 'bn') {
       const addonLines =
         chosenAddonObjects.length > 0
           ? chosenAddonObjects
-              .map((a) => `  + ${a.title.bn} (${formatBDT(a.priceBDT, 'bn')})`)
+              .map((a) => `  + ${a.title.bn} (${fmt(a.priceBDT)})`)
               .join('\n')
-          : `  • অতিরিক্ত সার্ভিস নেই (শুধুমাত্র ${formatBDT(config.basePriceBDT, 'bn')} মূল প্যাকেজ)`;
+          : `  • অতিরিক্ত সার্ভিস নেই (শুধুমাত্র ${fmt(netBase)} মূল প্যাকেজ)`;
 
       return [
         `ZED STUDIO — ${config.projectTitle.bn} প্রপোজাল ও কোটেশন`,
         `ক্লায়েন্ট / ব্র্যান্ড: ${effectiveClient || 'নতুন কসমেটিকস ব্র্যান্ড'}`,
         `--------------------------------------------`,
-        `✓ মূল প্যাকেজ (${toBnDigits(enabledCore.length)}টি ডেলিভারেবল): ${formatBDT(config.basePriceBDT, 'bn')}`,
+        `✓ মূল প্যাকেজ (${toBnDigits(enabledCore.length)}টি ডেলিভারেবল): ${fmt(config.basePriceBDT)}`,
+        config.discountBDT > 0 ? `✓ ${config.discountLabel}: -${fmt(config.discountBDT)}` : '',
         `নির্বাচিত অতিরিক্ত সার্ভিসসমূহ:`,
         addonLines,
         `--------------------------------------------`,
-        `মোট বাজেট: ${formatBDT(grandTotalBDT, 'bn')}`,
+        `মোট বাজেট: ${fmt(grandTotal)}`,
         `সম্ভাব্য ডেলিভারি সময়: ${toBnDigits(estimatedWeeks)} সপ্তাহ`,
         brandNote.trim() ? `নোট: ${brandNote.trim()}` : '',
       ]
@@ -79,19 +85,20 @@ export default function ScopeBuilderSection({
     const addonLines =
       chosenAddonObjects.length > 0
         ? chosenAddonObjects
-            .map((a) => `  + ${a.title.en} (${formatBDT(a.priceBDT, 'en')})`)
+            .map((a) => `  + ${a.title.en} (${fmt(a.priceBDT)})`)
             .join('\n')
-        : `  • None selected (Core ${formatBDT(config.basePriceBDT, 'en')} Package only)`;
+        : `  • None selected (Core ${fmt(netBase)} Package only)`;
 
     return [
       `ZED STUDIO — ${config.projectTitle.en.toUpperCase()} QUOTATION`,
-      `Client / Brand: ${effectiveClient || 'Prospective Cosmetics Partner'}`,
+      `Client / Brand: ${effectiveClient || 'Prospective Partner'}`,
       `--------------------------------------------`,
-      `✓ Core Package (${enabledCore.length} Deliverables): ${formatBDT(config.basePriceBDT, 'en')}`,
+      `✓ Core Package (${enabledCore.length} Deliverables): ${fmt(config.basePriceBDT)}`,
+      config.discountBDT > 0 ? `✓ ${config.discountLabel}: -${fmt(config.discountBDT)}` : '',
       `Selected Add-on Packages:`,
       addonLines,
       `--------------------------------------------`,
-      `TOTAL INVESTMENT: ${formatBDT(grandTotalBDT, 'en')}`,
+      `TOTAL INVESTMENT: ${fmt(grandTotal)}`,
       `ESTIMATED DELIVERY: ${estimatedWeeks} Weeks`,
       brandNote.trim() ? `Notes: ${brandNote.trim()}` : '',
     ]
@@ -105,20 +112,28 @@ export default function ScopeBuilderSection({
     setTimeout(() => setCopied(false), 2400);
   };
 
+  const handleDirectWhatsApp = () => {
+    const cleanPhone = (config.agencyWhatsApp || '').replace(/[^\d]/g, '');
+    const text = encodeURIComponent(buildSummaryText());
+    const url = cleanPhone
+      ? `https://wa.me/${cleanPhone}?text=${text}`
+      : `https://wa.me/?text=${text}`;
+    window.open(url, '_blank');
+  };
+
   const handleEmailApprove = () => {
     const subject = encodeURIComponent(
       `Proposal Confirmation: ${config.projectTitle.en} — ${effectiveClient || 'New Brand'} × ZED Studio`
     );
     const body = encodeURIComponent(buildSummaryText());
-    window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
+    const to = config.agencyEmail ? encodeURIComponent(config.agencyEmail) : '';
+    window.open(`mailto:${to}?subject=${subject}&body=${body}`, '_blank');
   };
 
   return (
     <section id="addons" className="py-12 sm:py-16 bg-[#F4F2EC] text-[#1A2418] no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        {/* ===============================================================
-            1. CORE PACKAGE (BASE) INCLUDED SUMMARY RIBBON (MATCHES IMAGE 2)
-        =============================================================== */}
+        {/* Core Package Base Ribbon */}
         <div className="rounded-2xl bg-white border border-[#E5E2D9] shadow-xs p-5 sm:p-7 grid lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -128,33 +143,44 @@ export default function ScopeBuilderSection({
               <span className="text-xs text-[#6B7468]">
                 {lang === 'bn' ? '(বেস)' : '(Base)'}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#3E502A] text-white text-[11px] font-semibold">
+              <span
+                className="px-2.5 py-0.5 rounded-full text-white text-[11px] font-semibold"
+                style={{ backgroundColor: theme.primary }}
+              >
                 {lang === 'bn' ? 'অন্তর্ভুক্ত' : 'Included'}
               </span>
             </div>
             <p className="text-xs text-[#636C60] mt-2 leading-relaxed">
               {lang === 'bn'
-                ? `ব্র্যান্ড লঞ্চিংয়ের মূল প্যাকেজ (${toBnDigits(enabledCore.length)}টি ডেলিভারেবল · ${formatBDT(config.basePriceBDT, 'bn')})`
-                : `The essential brand launch package (${enabledCore.length} deliverables · ${formatBDT(config.basePriceBDT, 'en')})`}
+                ? `ব্র্যান্ড লঞ্চিংয়ের মূল প্যাকেজ (${toBnDigits(enabledCore.length)}টি ডেলিভারেবল · ${fmt(netBase)})`
+                : `The essential brand launch package (${enabledCore.length} deliverables · ${fmt(netBase)})`}
             </p>
           </div>
 
           <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-2">
             {enabledCore.map((item) => (
               <div key={item.id} className="flex items-start gap-2 text-xs text-[#2B3528]">
-                <Check className="w-3.5 h-3.5 text-[#3E502A] shrink-0 mt-0.5 stroke-[2.5]" />
+                <Check
+                  className="w-3.5 h-3.5 shrink-0 mt-0.5 stroke-[2.5]"
+                  style={{ color: theme.primary }}
+                />
                 <span className="leading-snug">{item.title[lang].split(' (')[0]}</span>
               </div>
             ))}
           </div>
         </div>
 
-        {/* ===============================================================
-            2. ADD-ON PACKAGES 3-COLUMN VISUAL GRID (MATCHES IMAGE 2)
-        =============================================================== */}
+        {/* Add-on Packages 3-Column Grid */}
         <div>
           <div className="flex items-start gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-[#E9EFE0] border border-[#D4E0C1] flex items-center justify-center text-[#3E502A] shrink-0 mt-0.5">
+            <div
+              className="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 mt-0.5"
+              style={{
+                backgroundColor: theme.softBg,
+                borderColor: theme.softBorder,
+                color: theme.primary,
+              }}
+            >
               <Puzzle className="w-5 h-5" />
             </div>
             <div>
@@ -181,36 +207,49 @@ export default function ScopeBuilderSection({
                   onClick={() => toggleAddon(addon.id)}
                   className={`group/visual rounded-2xl bg-white border transition-all duration-200 overflow-hidden flex flex-col justify-between cursor-pointer ${
                     isSelected
-                      ? 'border-[#3E502A] ring-2 ring-[#3E502A]/25 shadow-lg'
+                      ? 'shadow-lg'
                       : 'border-[#E5E2D9] hover:border-[#BFC9B0] shadow-xs hover:shadow-md'
                   }`}
+                  style={
+                    isSelected
+                      ? { borderColor: theme.primary, boxShadow: `0 0 0 2px ${theme.primary}33` }
+                      : undefined
+                  }
                 >
                   <div>
-                    {/* Dark Animated Visual Header with Checkbox + POPULAR Pill */}
                     <div className="relative p-2.5 pb-0">
                       <div className="relative rounded-xl overflow-hidden bg-[#131518] h-40">
                         <ItemVisual id={addon.id} className="w-full h-full" />
 
-                        {/* Top-Left Checkbox Square (matches reference!) */}
                         <div
-                          className={`absolute top-3 left-3 w-5 h-5 rounded-md border flex items-center justify-center transition ${
+                          className="absolute top-3 left-3 w-5 h-5 rounded-md border flex items-center justify-center transition"
+                          style={
                             isSelected
-                              ? 'bg-[#D5E1BD] border-[#D5E1BD] text-[#1A2418]'
-                              : 'bg-black/35 border-white/55 text-transparent'
-                          }`}
+                              ? {
+                                  backgroundColor: theme.sage,
+                                  borderColor: theme.sage,
+                                  color: '#162015',
+                                }
+                              : {
+                                  backgroundColor: 'rgba(0,0,0,0.35)',
+                                  borderColor: 'rgba(255,255,255,0.55)',
+                                  color: 'transparent',
+                                }
+                          }
                         >
                           <Check className="w-3.5 h-3.5 stroke-[3]" />
                         </div>
 
-                        {/* Selected badge top-right */}
                         {isSelected && (
-                          <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-[#D5E1BD] text-[#192418] text-[10px] font-mono-code font-bold shadow">
+                          <span
+                            className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[#162015] text-[10px] font-mono-code font-bold shadow"
+                            style={{ backgroundColor: theme.sage }}
+                          >
                             ✓ {lang === 'bn' ? 'যুক্ত' : 'ADDED'}
                           </span>
                         )}
                       </div>
 
-                      {/* Overlapping POPULAR pill */}
                       {addon.popular && (
                         <span className="inline-block -mt-3 ml-2 relative z-10 px-2.5 py-0.5 rounded-full bg-[#FFC800] text-[#141418] text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
                           {lang === 'bn' ? 'জনপ্রিয়' : 'POPULAR'}
@@ -218,14 +257,16 @@ export default function ScopeBuilderSection({
                       )}
                     </div>
 
-                    {/* Title, Price & Description */}
                     <div className="px-4 sm:px-5 pt-3 pb-4">
                       <div className="flex items-start justify-between gap-2.5">
                         <h3 className="font-bold text-sm sm:text-[15px] text-[#1A2418] leading-snug">
                           {addon.title[lang]}
                         </h3>
-                        <span className="font-mono-code font-bold text-xs sm:text-sm text-[#2F4120] whitespace-nowrap shrink-0">
-                          + {formatBDT(addon.priceBDT, lang)}
+                        <span
+                          className="font-mono-code font-bold text-xs sm:text-sm whitespace-nowrap shrink-0"
+                          style={{ color: theme.primary }}
+                        >
+                          + {fmt(addon.priceBDT)}
                         </span>
                       </div>
                       <p className="text-xs text-[#646D61] mt-2 leading-relaxed">
@@ -234,11 +275,13 @@ export default function ScopeBuilderSection({
                     </div>
                   </div>
 
-                  {/* Bottom Feature Chips Strip */}
                   <div className="px-4 sm:px-5 py-3 border-t border-[#F0EDE6] bg-[#FAF9F5] flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#556052]">
                     {footerChips.map((chip, idx) => (
                       <span key={idx} className="inline-flex items-center gap-1 truncate max-w-full">
-                        <CheckCircle2 className="w-3 h-3 text-[#4B6035] shrink-0" />
+                        <CheckCircle2
+                          className="w-3 h-3 shrink-0"
+                          style={{ color: theme.primary }}
+                        />
                         <span className="truncate">{chip.split('(')[0].trim()}</span>
                       </span>
                     ))}
@@ -249,16 +292,20 @@ export default function ScopeBuilderSection({
           </div>
         </div>
 
-        {/* ===============================================================
-            3. BOTTOM INVESTMENT SUMMARY BAR (MATCHES IMAGE 2 FOOTER BAR)
-        =============================================================== */}
+        {/* Bottom Investment Summary Bar */}
         <div
           id="investment-bar"
           className="rounded-2xl bg-white border border-[#E2DFD6] shadow-md p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
         >
-          {/* Left: Selected Add-ons Count */}
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-[#F2F5EC] border border-[#DCE5CC] flex items-center justify-center text-[#3E502A] shrink-0">
+            <div
+              className="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0"
+              style={{
+                backgroundColor: theme.softBg,
+                borderColor: theme.softBorder,
+                color: theme.primary,
+              }}
+            >
               <ShoppingCart className="w-5 h-5" />
             </div>
             <div>
@@ -270,7 +317,7 @@ export default function ScopeBuilderSection({
               <div className="text-xs text-[#667063]">
                 {selectedAddons.length > 0
                   ? lang === 'bn'
-                    ? `${toBnDigits(selectedAddons.length)}টি অতিরিক্ত সার্ভিস যুক্ত হয়েছে · সময়: ${toBnDigits(estimatedWeeks)} সপ্তাহ`
+                    ? `${toBnDigits(selectedAddons.length)}টি অতিরিক্ত সার্ভিস যুক্ত · সময়: ${toBnDigits(estimatedWeeks)} সপ্তাহ`
                     : `${selectedAddons.length} optional service${selectedAddons.length > 1 ? 's' : ''} added · Est. ${estimatedWeeks} Weeks`
                   : lang === 'bn'
                   ? 'প্রয়োজন অনুযায়ী যেকোনো অ্যাড-অন যুক্ত করুন'
@@ -279,35 +326,32 @@ export default function ScopeBuilderSection({
             </div>
           </div>
 
-          {/* Center: Total Investment */}
-          <div className="md:border-l md:border-[#EAE7DF] md:pl-6 flex flex-wrap items-baseline gap-2.5">
-            <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#667063]">
-                {lang === 'bn' ? 'মোট বাজেট' : 'Total Investment'}
-              </div>
-              <div className="flex flex-wrap items-baseline gap-2">
-                <motion.span
-                  key={grandTotalBDT}
-                  initial={{ scale: 0.94 }}
-                  animate={{ scale: 1 }}
-                  className="text-2xl sm:text-3xl font-extrabold font-mono-code text-[#2B3E1C]"
-                >
-                  {formatBDT(grandTotalBDT, lang)}
-                </motion.span>
-                <span className="text-xs text-[#6E776B]">
-                  {selectedAddons.length === 0
-                    ? lang === 'bn'
-                      ? '(শুধুমাত্র মূল প্যাকেজ)'
-                      : '(Core Package Only)'
-                    : lang === 'bn'
-                    ? `(মূল + ${toBnDigits(selectedAddons.length)}টি অ্যাড-অন)`
-                    : `(Core + ${selectedAddons.length} Add-on${selectedAddons.length > 1 ? 's' : ''})`}
-                </span>
-              </div>
+          <div className="md:border-l md:border-[#EAE7DF] md:pl-6">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#667063]">
+              {lang === 'bn' ? 'মোট বাজেট' : 'Total Investment'}
+            </div>
+            <div className="flex flex-wrap items-baseline gap-2">
+              <motion.span
+                key={grandTotal}
+                initial={{ scale: 0.94 }}
+                animate={{ scale: 1 }}
+                className="text-2xl sm:text-3xl font-extrabold font-mono-code"
+                style={{ color: theme.primary }}
+              >
+                {fmt(grandTotal)}
+              </motion.span>
+              <span className="text-xs text-[#6E776B]">
+                {selectedAddons.length === 0
+                  ? lang === 'bn'
+                    ? '(শুধুমাত্র মূল প্যাকেজ)'
+                    : '(Core Package Only)'
+                  : lang === 'bn'
+                  ? `(মূল + ${toBnDigits(selectedAddons.length)}টি অ্যাড-অন)`
+                  : `(Core + ${selectedAddons.length} Add-on${selectedAddons.length > 1 ? 's' : ''})`}
+              </span>
             </div>
           </div>
 
-          {/* Right: Sage Pill CTA */}
           <div className="flex items-center gap-2.5">
             {selectedAddons.length > 0 && (
               <button
@@ -321,7 +365,8 @@ export default function ScopeBuilderSection({
             <button
               type="button"
               onClick={() => setFinalizeOpen(true)}
-              className="flex-1 md:flex-none px-6 py-3.5 rounded-full bg-[#C7D7A9] hover:bg-[#B8CC95] text-[#172312] font-bold text-sm inline-flex items-center justify-center gap-2 transition shadow-xs cursor-pointer whitespace-nowrap"
+              className="flex-1 md:flex-none px-6 py-3.5 rounded-full text-[#172312] font-bold text-sm inline-flex items-center justify-center gap-2 transition shadow-xs cursor-pointer whitespace-nowrap"
+              style={{ backgroundColor: theme.sage }}
             >
               <span>
                 {lang === 'bn' ? 'প্রপোজাল চূড়ান্ত করুন' : 'Finalize Proposal'}
@@ -332,9 +377,7 @@ export default function ScopeBuilderSection({
         </div>
       </div>
 
-      {/* ===============================================================
-          4. FINALIZE & SHARE PROPOSAL MODAL (WHATSAPP / EMAIL / 1-PAGE PDF)
-      =============================================================== */}
+      {/* Finalize & Share Modal */}
       <AnimatePresence>
         {finalizeOpen && (
           <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 no-print">
@@ -352,8 +395,10 @@ export default function ScopeBuilderSection({
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               className="relative w-full max-w-lg rounded-3xl bg-white border border-[#E2DFD6] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
             >
-              {/* Modal Top */}
-              <div className="px-6 py-4 bg-[#192418] text-white flex items-center justify-between">
+              <div
+                className="px-6 py-4 text-white flex items-center justify-between"
+                style={{ backgroundColor: theme.heroBg }}
+              >
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-[#FAF8F4] p-1.5 flex items-center justify-center">
                     <img
@@ -364,8 +409,8 @@ export default function ScopeBuilderSection({
                   </div>
                   <div>
                     <div className="font-bold text-sm">ZED Studio · Quotation Summary</div>
-                    <div className="text-[11px] text-[#C8D8A8]">
-                      {lang === 'bn' ? 'আপনার নির্বাচিত প্রপোজাল সামারি' : 'Review, Copy or Download 1-Page PDF'}
+                    <div className="text-[11px]" style={{ color: theme.sage }}>
+                      {lang === 'bn' ? 'আপনার নির্বাচিত প্রপোজাল সামারি' : 'Review, WhatsApp, or Download 1-Page PDF'}
                     </div>
                   </div>
                 </div>
@@ -378,23 +423,30 @@ export default function ScopeBuilderSection({
                 </button>
               </div>
 
-              {/* Modal Body */}
               <div className="p-6 overflow-y-auto space-y-4">
-                {/* Breakdown */}
-                <div className="rounded-2xl bg-[#F6F4EE] border border-[#E5E2D9] p-4 space-y-2.5 text-xs sm:text-sm">
+                <div className="rounded-2xl bg-[#F6F4EE] border border-[#E5E2D9] p-4 space-y-2 text-xs sm:text-sm">
                   <div className="flex justify-between gap-2 font-semibold text-[#1A2418]">
                     <span>
                       {lang === 'bn'
                         ? `মূল প্যাকেজ (${toBnDigits(enabledCore.length)}টি ডেলিভারেবল)`
                         : `Core Package (${enabledCore.length} Deliverables)`}
                     </span>
-                    <span className="font-mono-code">{formatBDT(config.basePriceBDT, lang)}</span>
+                    <span className="font-mono-code">{fmt(config.basePriceBDT)}</span>
                   </div>
+                  {config.discountBDT > 0 && (
+                    <div className="flex justify-between gap-2 text-emerald-700 font-semibold">
+                      <span>{config.discountLabel}</span>
+                      <span className="font-mono-code">- {fmt(config.discountBDT)}</span>
+                    </div>
+                  )}
                   {chosenAddonObjects.map((a) => (
-                    <div key={a.id} className="flex justify-between gap-2 text-[#445040] pt-1.5 border-t border-[#E6E3DA]">
+                    <div
+                      key={a.id}
+                      className="flex justify-between gap-2 text-[#445040] pt-1.5 border-t border-[#E6E3DA]"
+                    >
                       <span>+ {a.title[lang]}</span>
                       <span className="font-mono-code font-semibold shrink-0">
-                        {formatBDT(a.priceBDT, lang)}
+                        {fmt(a.priceBDT)}
                       </span>
                     </div>
                   ))}
@@ -402,18 +454,21 @@ export default function ScopeBuilderSection({
                     <span className="font-bold text-[#1A2418]">
                       {lang === 'bn' ? 'সর্বমোট বাজেট' : 'Total Investment'}
                     </span>
-                    <span className="text-2xl font-extrabold font-mono-code text-[#2D421C]">
-                      {formatBDT(grandTotalBDT, lang)}
+                    <span
+                      className="text-2xl font-extrabold font-mono-code"
+                      style={{ color: theme.primary }}
+                    >
+                      {fmt(grandTotal)}
                     </span>
                   </div>
                 </div>
 
-                {/* 50 / 30 / 20 Milestones */}
+                {/* Custom Payment Milestones */}
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    [lang === 'bn' ? '৫০% শুরু' : '50% Kickoff', 0.5],
-                    [lang === 'bn' ? '৩০% ডিজাইন' : '30% Midpoint', 0.3],
-                    [lang === 'bn' ? '২০% হস্তান্তর' : '20% Handover', 0.2],
+                    [lang === 'bn' ? `${toBnDigits(split[0])}% শুরু` : `${split[0]}% Kickoff`, split[0] / 100],
+                    [lang === 'bn' ? `${toBnDigits(split[1])}% ডিজাইন` : `${split[1]}% Midpoint`, split[1] / 100],
+                    [lang === 'bn' ? `${toBnDigits(split[2])}% হস্তান্তর` : `${split[2]}% Handover`, split[2] / 100],
                   ].map(([label, r]) => (
                     <div
                       key={label}
@@ -421,7 +476,7 @@ export default function ScopeBuilderSection({
                     >
                       <div className="text-[10px] text-[#667063]">{label}</div>
                       <div className="text-xs font-mono-code font-bold text-[#1A2418] mt-0.5">
-                        {formatBDT(Math.round(grandTotalBDT * r), lang)}
+                        {fmt(Math.round(grandTotal * r))}
                       </div>
                     </div>
                   ))}
@@ -429,20 +484,19 @@ export default function ScopeBuilderSection({
 
                 <div className="flex items-center justify-between text-xs text-[#556052] px-1">
                   <span className="inline-flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#3E502A]" />
+                    <Clock className="w-3.5 h-3.5" style={{ color: theme.primary }} />
                     {lang === 'bn'
                       ? `ডেলিভারি: ${toBnDigits(estimatedWeeks)} সপ্তাহ`
                       : `Delivery: ${estimatedWeeks} Weeks`}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#3E502A]" />
+                    <ShieldCheck className="w-3.5 h-3.5" style={{ color: theme.primary }} />
                     {lang === 'bn'
                       ? `${toBnDigits(config.fileSupportYears)} বছর ফাইল সাপোর্ট`
                       : `${config.fileSupportYears}-Year File Support`}
                   </span>
                 </div>
 
-                {/* Client Name & Notes */}
                 <div className="space-y-2.5">
                   <input
                     type="text"
@@ -468,32 +522,34 @@ export default function ScopeBuilderSection({
                   />
                 </div>
 
-                {/* Action Buttons */}
                 <div className="space-y-2.5 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleCopySummary}
-                    className="w-full py-3.5 px-4 rounded-xl bg-[#192418] hover:bg-[#253623] text-white font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
-                  >
-                    {copied ? <Check className="w-4 h-4 text-[#C8D8A8]" /> : <Copy className="w-4 h-4" />}
-                    <span>
-                      {copied
-                        ? lang === 'bn'
-                          ? 'কোটেশন সামারি কপি হয়েছে!'
-                          : 'Quotation Summary Copied!'
-                        : lang === 'bn'
-                        ? 'হোয়াটসঅ্যাপ / চ্যাটের জন্য কপি করুন'
-                        : 'Copy Summary for WhatsApp / Chat'}
-                    </span>
-                  </button>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleDirectWhatsApp}
+                      className="py-3 px-3 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      style={{ backgroundColor: theme.heroBg }}
+                    >
+                      <MessageCircle className="w-4 h-4" style={{ color: theme.sage }} />
+                      <span>{lang === 'bn' ? 'হোয়াটসঅ্যাপ' : 'Send WhatsApp'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCopySummary}
+                      className="py-3 px-3 rounded-xl bg-[#F2F5EC] hover:bg-[#E5ECD9] border border-[#D4DFC1] text-xs sm:text-sm font-bold text-[#1A2418] flex items-center justify-center gap-1.5 transition cursor-pointer"
+                    >
+                      {copied ? <Check className="w-4 h-4 text-emerald-700" /> : <Copy className="w-4 h-4" />}
+                      <span>{copied ? (lang === 'bn' ? 'কপি হয়েছে!' : 'Copied!') : (lang === 'bn' ? 'কপি করুন' : 'Copy Text')}</span>
+                    </button>
+                  </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
                       onClick={handleEmailApprove}
-                      className="py-3 px-3 rounded-xl bg-[#F2F5EC] hover:bg-[#E5ECD9] border border-[#D4DFC1] text-xs font-bold text-[#1A2418] flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      className="py-2.5 px-3 rounded-xl border border-[#E2DFD6] hover:bg-[#F7F5F0] text-xs font-bold text-[#1A2418] flex items-center justify-center gap-1.5 transition cursor-pointer"
                     >
-                      <Send className="w-3.5 h-3.5 text-[#3E502A]" />
+                      <Send className="w-3.5 h-3.5" style={{ color: theme.primary }} />
                       <span>{lang === 'bn' ? 'ইমেইল পাঠান' : 'Send Email'}</span>
                     </button>
                     <button
@@ -502,10 +558,11 @@ export default function ScopeBuilderSection({
                         setFinalizeOpen(false);
                         setTimeout(() => window.print(), 180);
                       }}
-                      className="py-3 px-3 rounded-xl bg-[#D5E1BD] hover:bg-[#C6D6A8] text-xs font-bold text-[#172312] flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      className="py-2.5 px-3 rounded-xl text-xs font-bold text-[#172312] flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      style={{ backgroundColor: theme.sage }}
                     >
                       <Printer className="w-3.5 h-3.5" />
-                      <span>{lang === 'bn' ? '১-পেজ পিডিএফ' : 'Download 1-Page PDF'}</span>
+                      <span>{lang === 'bn' ? '১-পেজ পিডিএফ' : '1-Page PDF'}</span>
                     </button>
                   </div>
                 </div>

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowDown,
@@ -33,14 +33,18 @@ import {
   Palette,
   PenTool,
   Coins,
+  Tag,
 } from 'lucide-react';
 import {
   UI_COPY,
   PILLARS,
-  formatBDT,
   toBnDigits,
 } from './data/proposalData';
-import { loadInitialConfig } from './utils/proposalConfig';
+import {
+  THEME_PRESETS,
+  loadInitialConfig,
+  formatCurrency,
+} from './utils/proposalConfig';
 import ExperienceShowcaseSection from './components/InteractiveSimulators';
 import ScopeBuilderSection from './components/ScopeBuilderSection';
 import ItemVisual from './components/ItemVisuals';
@@ -81,24 +85,29 @@ const PROJECT_FLOW_STEPS = [
 export default function App() {
   const [{ config: initialCfg, isSharedLink }] = useState(() => loadInitialConfig());
   const [config, setConfig] = useState(initialCfg);
-  const [lang, setLang] = useState('en'); // 'en' | 'bn'
+  const [lang, setLang] = useState(initialCfg.defaultLang || 'en');
   const [activePillar, setActivePillar] = useState('all');
   const [activeDeliverableId, setActiveDeliverableId] = useState(null);
+  const [hoveredPreview, setHoveredPreview] = useState(null); // { item, x, y, above }
   const [selectedAddons, setSelectedAddons] = useState([]);
   const [clientName, setClientName] = useState(initialCfg.clientName || '');
   const [brandNote, setBrandNote] = useState('');
   const [adminOpen, setAdminOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const hoverTimerRef = useRef(null);
 
   const copy = UI_COPY[lang];
+  const theme = THEME_PRESETS[config.themeId] || THEME_PRESETS.botanical;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 36);
+      setHoveredPreview(null);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Support opening admin via #admin or Ctrl+Shift+A
   useEffect(() => {
     if (window.location.hash === '#admin') setAdminOpen(true);
     const onKey = (e) => {
@@ -126,10 +135,35 @@ export default function App() {
   const chosenAddonObjects = config.addons
     .filter((a) => a.enabled)
     .filter((a) => selectedAddons.includes(a.id));
-  const grandTotalBDT =
-    config.basePriceBDT + chosenAddonObjects.reduce((s, a) => s + a.priceBDT, 0);
+  const netBasePrice = Math.max(0, config.basePriceBDT - (config.discountBDT || 0));
+  const grandTotal = netBasePrice + chosenAddonObjects.reduce((s, a) => s + a.priceBDT, 0);
 
   const num = (n) => (lang === 'bn' ? toBnDigits(n) : String(n));
+  const fmt = (amt) => formatCurrency(amt, lang, config.currency);
+
+  const handleCardMouseEnter = (item, e) => {
+    // Only trigger floating hover window on fine-pointer desktop/laptop screens
+    if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = setTimeout(() => {
+      const popupHalfW = 175;
+      const cx = Math.min(
+        Math.max(rect.left + rect.width / 2, popupHalfW + 12),
+        window.innerWidth - popupHalfW - 12
+      );
+      const above = rect.top > 315;
+      const y = above ? rect.top - 10 : rect.bottom + 10;
+      setHoveredPreview({ item, x: cx, y, above });
+    }, 90);
+  };
+
+  const handleCardMouseLeave = () => {
+    clearTimeout(hoverTimerRef.current);
+    setHoveredPreview(null);
+  };
+
+  const effectiveClientName = clientName.trim() || config.clientName.trim();
 
   return (
     <div
@@ -138,17 +172,18 @@ export default function App() {
       }`}
     >
       {/* =====================================================================
-          CLEAN TOP NAVIGATION BAR (MATCHES REFERENCE IMAGE)
+          CLEAN TOP NAVIGATION BAR (CO-BRANDING + EN/বাংলা + PDF + ADMIN)
       ===================================================================== */}
       <header
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 no-print ${
           scrolled
-            ? 'bg-[#162015]/92 backdrop-blur-xl border-b border-white/10 shadow-lg'
-            : 'bg-gradient-to-b from-[#111910]/85 to-transparent'
+            ? 'backdrop-blur-xl border-b border-white/10 shadow-lg'
+            : 'bg-gradient-to-b from-black/75 to-transparent'
         }`}
+        style={scrolled ? { backgroundColor: `${theme.heroBg}EB` } : undefined}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-3">
-          {/* Left: ZED Studio Logo */}
+          {/* Left: ZED Studio × Client Logo Co-Branding */}
           <a href="#top" className="flex items-center gap-2.5 group min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#FAF8F4] p-1.5 shadow-sm group-hover:scale-105 transition-transform flex items-center justify-center shrink-0">
               <img
@@ -157,64 +192,84 @@ export default function App() {
                 className="w-full h-full object-contain"
               />
             </div>
+
+            {config.clientLogo && (
+              <>
+                <span className="text-white/45 text-xs font-bold">×</span>
+                <div className="w-9 h-9 rounded-xl bg-white p-1.5 shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
+                  <img
+                    src={config.clientLogo}
+                    alt={effectiveClientName || 'Client Logo'}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              </>
+            )}
+
             <div className="truncate">
-              <div className="font-bold text-sm sm:text-base tracking-wide text-white leading-none">
+              <div className="font-bold text-sm sm:text-base tracking-wide text-white leading-none truncate">
                 ZED Studio
               </div>
-              <div className="text-[10px] text-white/60 mt-0.5 hidden sm:block">
-                {lang === 'bn' ? 'ব্র্যান্ড প্রপোজাল' : 'Brand Proposal'}
+              <div className="text-[10px] text-white/65 mt-0.5 hidden sm:block truncate">
+                {effectiveClientName || (lang === 'bn' ? 'ব্র্যান্ড প্রপোজাল' : 'Brand Proposal')}
               </div>
             </div>
           </a>
 
           {/* Center Nav (Desktop) */}
           <nav className="hidden lg:flex items-center gap-7 text-xs font-medium text-white/80">
-            <a href="#top" className="hover:text-[#D5E1BD] transition">
+            <a href="#top" className="hover:text-white transition">
               {lang === 'bn' ? 'ওভারভিউ' : 'Overview'}
             </a>
-            <a href="#scope" className="hover:text-[#D5E1BD] transition">
+            <a href="#scope" className="hover:text-white transition">
               {lang === 'bn' ? 'কাজের পরিধি' : 'Scope'}
             </a>
-            <a href="#visual-studio" className="hover:text-[#D5E1BD] transition">
-              {lang === 'bn' ? 'ভিজ্যুয়াল ল্যাব' : 'Visual Lab'}
-            </a>
-            <a href="#addons" className="hover:text-[#D5E1BD] transition">
-              {lang === 'bn' ? 'অ্যাড-অন' : 'Add-ons'}
-            </a>
-            <a href="#investment-bar" className="hover:text-[#D5E1BD] transition">
+            {config.sections?.addons !== false && (
+              <a href="#addons" className="hover:text-white transition">
+                {lang === 'bn' ? 'অ্যাড-অন' : 'Add-ons'}
+              </a>
+            )}
+            {config.sections?.visualStudio !== false && (
+              <a href="#visual-studio" className="hover:text-white transition">
+                {lang === 'bn' ? 'ভিজ্যুয়াল ল্যাব' : 'Visual Lab'}
+              </a>
+            )}
+            <a href="#investment-bar" className="hover:text-white transition">
               {lang === 'bn' ? 'বাজেট' : 'Investment'}
             </a>
           </nav>
 
           {/* Right Controls: EN/বাংলা + Download PDF + Admin */}
           <div className="flex items-center gap-2 shrink-0">
-            {/* Bilingual Switcher */}
-            <div
-              role="group"
-              aria-label="Language Switcher"
-              className="inline-flex items-center p-0.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md"
-            >
-              <button
-                type="button"
-                onClick={() => setLang('en')}
-                className={`px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
-                  lang === 'en' ? 'bg-[#D5E1BD] text-[#162015]' : 'text-white/75 hover:text-white'
-                }`}
+            {config.sections?.langToggle !== false && (
+              <div
+                role="group"
+                aria-label="Language Switcher"
+                className="inline-flex items-center p-0.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md"
               >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => setLang('bn')}
-                className={`px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
-                  lang === 'bn' ? 'bg-[#D5E1BD] text-[#162015]' : 'text-white/75 hover:text-white'
-                }`}
-              >
-                বাংলা
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => setLang('en')}
+                  className={`px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
+                    lang === 'en' ? 'text-[#162015]' : 'text-white/75 hover:text-white'
+                  }`}
+                  style={lang === 'en' ? { backgroundColor: theme.sage } : undefined}
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLang('bn')}
+                  className={`px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
+                    lang === 'bn' ? 'text-[#162015]' : 'text-white/75 hover:text-white'
+                  }`}
+                  style={lang === 'bn' ? { backgroundColor: theme.sage } : undefined}
+                >
+                  বাংলা
+                </button>
+              </div>
+            )}
 
-            {/* Download PDF Crisp White Pill (matches reference top-right!) */}
             <button
               type="button"
               onClick={() => window.print()}
@@ -226,12 +281,11 @@ export default function App() {
               </span>
             </button>
 
-            {/* Admin Panel Trigger (Hidden automatically on shared client links unless opened via footer) */}
             {!isSharedLink && (
               <button
                 type="button"
                 onClick={() => setAdminOpen(true)}
-                title="Open Admin Panel to edit packages for clients"
+                title="Open Admin Panel"
                 className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold transition cursor-pointer"
               >
                 <Settings className="w-3.5 h-3.5" />
@@ -243,22 +297,31 @@ export default function App() {
       </header>
 
       {/* =====================================================================
-          HERO SECTION — SUNLIT BOTANICAL FOREST LUXURY (MATCHES REFERENCE!)
+          HERO SECTION — SUNLIT BOTANICAL LUXURY (WITH CLIENT LOGO & DISCOUNT)
       ===================================================================== */}
       <section
         id="top"
-        className="relative bg-[#162015] text-white pt-24 pb-24 sm:pt-32 sm:pb-32 overflow-hidden no-print"
+        className="relative text-white pt-24 pb-24 sm:pt-32 sm:pb-32 overflow-hidden no-print"
+        style={{ backgroundColor: theme.heroBg }}
       >
-        {/* Full-bleed Sunlit Botanical Skincare Photo */}
         <div
           className="absolute inset-0 bg-cover bg-right-bottom sm:bg-right opacity-95"
           style={{
             backgroundImage: `url(${import.meta.env.BASE_URL}images/botanical-hero.jpg)`,
           }}
         />
-        {/* Smooth readability vignette on mobile + left half */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#131C12] via-[#162015]/88 sm:via-[#162015]/68 to-[#162015]/25 sm:to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#131C12]/70 via-transparent to-[#131C12]/40 sm:hidden" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `linear-gradient(90deg, ${theme.heroBg} 0%, ${theme.heroBg}D8 45%, ${theme.heroBg}30 100%)`,
+          }}
+        />
+        <div
+          className="absolute inset-0 sm:hidden"
+          style={{
+            background: `linear-gradient(180deg, ${theme.heroBg}66 0%, transparent 45%, ${theme.heroBg}BB 100%)`,
+          }}
+        />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div
@@ -267,20 +330,31 @@ export default function App() {
             transition={{ duration: 0.55 }}
             className="max-w-xl"
           >
-            {/* Clean Proposal Pill */}
-            <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-medium text-[#E5EED4] mb-5">
+            {/* Clean Proposal Pill (Shows Client Logo + Name if added in Admin!) */}
+            <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-medium text-white/90 mb-5">
+              {config.clientLogo && (
+                <img
+                  src={config.clientLogo}
+                  alt="Client Logo"
+                  className="w-5 h-5 rounded-md bg-white p-0.5 object-contain"
+                />
+              )}
               <span>{lang === 'bn' ? 'প্রজেক্ট প্রপোজাল ও কোটেশন' : 'Project Proposal'}</span>
-              {(clientName.trim() || config.clientName.trim()) && (
+              {effectiveClientName && (
                 <>
                   <span className="text-white/40">•</span>
-                  <span className="text-[#D5E1BD] font-semibold">
-                    {clientName.trim() || config.clientName.trim()}
+                  <span className="font-bold" style={{ color: theme.sage }}>
+                    {effectiveClientName}
                   </span>
                 </>
               )}
+              {config.clientTagline && (
+                <span className="hidden sm:inline text-white/65 text-[11px]">
+                  ({config.clientTagline})
+                </span>
+              )}
             </div>
 
-            {/* Clean Modern Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-bold tracking-tight leading-[1.08] text-white">
               {config.projectTitle[lang]}
             </h1>
@@ -289,18 +363,38 @@ export default function App() {
               {config.subtitle[lang]}
             </p>
 
-            {/* Budget & Delivery Strip with Vertical Divider (exact reference layout!) */}
-            <div className="mt-7 flex items-center gap-6 sm:gap-8">
+            {/* Discount Badge if active */}
+            {config.discountBDT > 0 && (
+              <div className="mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFC800] text-[#141418] text-xs font-bold shadow-sm">
+                <Tag className="w-3.5 h-3.5" />
+                <span>
+                  {config.discountLabel}: -{fmt(config.discountBDT)}
+                </span>
+              </div>
+            )}
+
+            {/* Budget & Delivery Strip */}
+            <div className="mt-6 flex items-center gap-6 sm:gap-8">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-[#D5E1BD] shrink-0">
+                <div
+                  className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0"
+                  style={{ color: theme.sage }}
+                >
                   <Layers className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="text-[11px] text-white/65">
                     {lang === 'bn' ? 'প্রজেক্ট বাজেট' : 'Project Budget'}
                   </div>
-                  <div className="text-lg sm:text-xl font-bold font-mono-code text-white">
-                    {formatBDT(config.basePriceBDT, lang)}
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-lg sm:text-xl font-bold font-mono-code text-white">
+                      {fmt(netBasePrice)}
+                    </span>
+                    {config.discountBDT > 0 && (
+                      <span className="text-xs font-mono-code text-white/50 line-through">
+                        {fmt(config.basePriceBDT)}
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -308,7 +402,10 @@ export default function App() {
               <div className="h-10 w-px bg-white/20" />
 
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-[#D5E1BD] shrink-0">
+                <div
+                  className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0"
+                  style={{ color: theme.sage }}
+                >
                   <Calendar className="w-5 h-5" />
                 </div>
                 <div>
@@ -322,71 +419,77 @@ export default function App() {
               </div>
             </div>
 
-            {/* Soft Sage Pill CTA (matches reference!) */}
+            {/* CTAs */}
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href="#scope"
-                className="px-6 py-3 rounded-full bg-[#D5E1BD] hover:bg-[#C6D6A8] text-[#162015] font-bold text-sm inline-flex items-center gap-2 transition shadow-lg"
+                className="px-6 py-3 rounded-full text-[#162015] font-bold text-sm inline-flex items-center gap-2 transition shadow-lg"
+                style={{ backgroundColor: theme.sage }}
               >
                 <span>{lang === 'bn' ? 'প্রজেক্ট ওভারভিউ' : 'Project Overview'}</span>
                 <ArrowDown className="w-4 h-4" />
               </a>
-              <a
-                href="#addons"
-                className="px-5 py-3 rounded-full bg-white/10 hover:bg-white/18 border border-white/20 text-white font-semibold text-sm inline-flex items-center gap-1.5 transition backdrop-blur-md"
-              >
-                <span>{lang === 'bn' ? 'অ্যাড-অন দেখুন' : 'View Add-ons'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
+              {config.sections?.addons !== false && (
+                <a
+                  href="#addons"
+                  className="px-5 py-3 rounded-full bg-white/10 hover:bg-white/18 border border-white/20 text-white font-semibold text-sm inline-flex items-center gap-1.5 transition backdrop-blur-md"
+                >
+                  <span>{lang === 'bn' ? 'অ্যাড-অন দেখুন' : 'View Add-ons'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              )}
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* =====================================================================
-          FLOATING OVERLAPPING "PROJECT FLOW" RIBBON CARD (MATCHES IMAGE 1!)
+          FLOATING OVERLAPPING "PROJECT FLOW" RIBBON CARD
       ===================================================================== */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 sm:-mt-14 relative z-20 no-print">
-        <div className="rounded-2xl bg-[#EFECE4]/95 backdrop-blur-md border border-[#E2DED3] shadow-lg px-5 py-5 sm:px-8 sm:py-6 grid lg:grid-cols-12 gap-5 items-center">
-          <div className="lg:col-span-3">
-            <h2 className="font-bold text-base sm:text-lg text-[#1A2418]">
-              {lang === 'bn' ? 'প্রজেক্ট ফ্লো' : 'Project Flow'}
-            </h2>
-            <p className="text-xs text-[#606A5E] mt-0.5 leading-relaxed">
-              {lang === 'bn'
-                ? 'স্ট্র্যাটেজি থেকে পূর্ণাঙ্গ ব্র্যান্ড সিস্টেম।'
-                : 'From strategy to a complete brand system.'}
-            </p>
-          </div>
+      {config.sections?.projectFlow !== false && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 sm:-mt-14 relative z-20 no-print">
+          <div className="rounded-2xl bg-[#EFECE4]/95 backdrop-blur-md border border-[#E2DED3] shadow-lg px-5 py-5 sm:px-8 sm:py-6 grid lg:grid-cols-12 gap-5 items-center">
+            <div className="lg:col-span-3">
+              <h2 className="font-bold text-base sm:text-lg text-[#1A2418]">
+                {lang === 'bn' ? 'প্রজেক্ট ফ্লো' : 'Project Flow'}
+              </h2>
+              <p className="text-xs text-[#606A5E] mt-0.5 leading-relaxed">
+                {lang === 'bn'
+                  ? 'স্ট্র্যাটেজি থেকে পূর্ণাঙ্গ ব্র্যান্ড সিস্টেম।'
+                  : 'From strategy to a complete brand system.'}
+              </p>
+            </div>
 
-          <div className="lg:col-span-9 relative">
-            {/* Connecting horizontal line on desktop */}
-            <div className="hidden sm:block absolute top-5 left-8 right-8 h-px bg-[#D5D1C5]" />
-            <div className="grid grid-cols-5 gap-1 sm:gap-4 relative">
-              {PROJECT_FLOW_STEPS.map((step) => {
-                const Icon = step.icon;
-                return (
-                  <div key={step.en} className="flex flex-col items-center text-center min-w-0">
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#3E4F2C] text-[#E6EED5] flex items-center justify-center shadow-sm ring-2 sm:ring-4 ring-[#EFECE4]">
-                      <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <div className="lg:col-span-9 relative">
+              <div className="hidden sm:block absolute top-5 left-8 right-8 h-px bg-[#D5D1C5]" />
+              <div className="grid grid-cols-5 gap-1 sm:gap-4 relative">
+                {PROJECT_FLOW_STEPS.map((step) => {
+                  const Icon = step.icon;
+                  return (
+                    <div key={step.en} className="flex flex-col items-center text-center min-w-0">
+                      <div
+                        className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shadow-sm ring-2 sm:ring-4 ring-[#EFECE4]"
+                        style={{ backgroundColor: theme.primary, color: theme.sage }}
+                      >
+                        <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      </div>
+                      <span className="text-[9.5px] sm:text-xs font-semibold text-[#232F20] mt-1.5 sm:mt-2 leading-tight">
+                        {step[lang]}
+                      </span>
                     </div>
-                    <span className="text-[9.5px] sm:text-xs font-semibold text-[#232F20] mt-1.5 sm:mt-2 leading-tight">
-                      {step[lang]}
-                    </span>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* =====================================================================
-          PROJECT SCOPE & DELIVERABLES — 4-COLUMN COMPACT INTERACTIVE CARDS
+          PROJECT SCOPE & DELIVERABLES — 4-COLUMN CARDS + HOVER POPUP WINDOW
       ===================================================================== */}
       <section id="scope" className="pt-14 pb-12 sm:pt-18 sm:pb-16 bg-[#F4F2EC] no-print">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header + Filter Pills */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
             <div>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#1A2418] tracking-tight">
@@ -396,12 +499,11 @@ export default function App() {
               </h2>
               <p className="text-xs sm:text-sm text-[#606A5E] mt-1 max-w-xl">
                 {lang === 'bn'
-                  ? 'যেকোনো আইটেমে ক্লিক করে অ্যানিমেটেড প্রিভিউ এবং বিস্তারিত ডেলিভারেবল দেখুন।'
-                  : 'Click any deliverable card below to view its animated visual preview and complete breakdown.'}
+                  ? 'যেকোনো আইটেমে মাউস রাখলে প্রিভিউ পপআপ দেখুন এবং ক্লিক করে বিস্তারিত পড়ুন।'
+                  : 'Hover any item for an instant animated preview popup, or click to view the complete breakdown.'}
               </p>
             </div>
 
-            {/* Clean Rounded Filter Pills (Olive Active) */}
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full w-full lg:w-auto bg-white/75 p-1 rounded-full border border-[#E4E1D8] self-start lg:self-end">
               {PILLARS.map((p) => {
                 const active = activePillar === p.id;
@@ -416,10 +518,9 @@ export default function App() {
                     type="button"
                     onClick={() => setActivePillar(p.id)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
-                      active
-                        ? 'bg-[#3E502A] text-white shadow-xs'
-                        : 'text-[#4F594C] hover:text-[#1A2418]'
+                      active ? 'text-white shadow-xs' : 'text-[#4F594C] hover:text-[#1A2418]'
                     }`}
+                    style={active ? { backgroundColor: theme.primary } : undefined}
                   >
                     {p.label[lang].replace(/^\d+\s*·\s*/, '')} ({num(count)})
                   </button>
@@ -428,7 +529,7 @@ export default function App() {
             </div>
           </div>
 
-          {/* 4-Column Compact Pill Cards Grid (Matches Image 1!) */}
+          {/* 4-Column Compact Pill Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {filteredDeliverables.map((item) => {
               const Icon = DELIVERABLE_ICONS[item.id] || Sparkles;
@@ -439,20 +540,27 @@ export default function App() {
                   key={item.id}
                   type="button"
                   whileHover={{ y: -2 }}
-                  onClick={() => setActiveDeliverableId(item.id)}
-                  className={`group text-left rounded-2xl px-4 py-3.5 border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                  onMouseEnter={(e) => handleCardMouseEnter(item, e)}
+                  onMouseLeave={handleCardMouseLeave}
+                  onClick={() => {
+                    setHoveredPreview(null);
+                    setActiveDeliverableId(item.id);
+                  }}
+                  className="group text-left rounded-2xl px-4 py-3.5 border transition-all flex items-center justify-between gap-3 cursor-pointer shadow-2xs hover:shadow-md"
+                  style={
                     isPrintHighlight
-                      ? 'bg-[#E9EFE0] border-[#D0DFB9] hover:border-[#3E502A] shadow-xs'
-                      : 'bg-white border-[#E5E2D9] hover:border-[#3E502A]/50 shadow-2xs hover:shadow-md'
-                  }`}
+                      ? { backgroundColor: theme.softBg, borderColor: theme.softBorder }
+                      : { backgroundColor: '#FFFFFF', borderColor: '#E5E2D9' }
+                  }
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                      className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                      style={
                         isPrintHighlight
-                          ? 'bg-[#3E502A] text-[#E6EED5]'
-                          : 'bg-[#F3F5EE] text-[#3E502A] group-hover:bg-[#3E502A] group-hover:text-white'
-                      }`}
+                          ? { backgroundColor: theme.primary, color: theme.sage }
+                          : { backgroundColor: '#F3F5EE', color: theme.primary }
+                      }
                     >
                       <Icon className="w-4 h-4" />
                     </div>
@@ -472,14 +580,13 @@ export default function App() {
           </div>
 
           {/* ===============================================================
-              REVISIONS, SUPPORT & BOTANICAL INVESTMENT ROW (MATCHES BOTTOM OF IMAGE 1)
+              REVISIONS, SUPPORT & BOTANICAL INVESTMENT ROW
           =============================================================== */}
           <div className="mt-10 grid md:grid-cols-12 gap-5 items-stretch">
-            {/* Left 7 Cols: Revisions, Sessions & Support Summary Card */}
             <div className="md:col-span-7 rounded-2xl bg-white border border-[#E5E2D9] p-6 sm:p-7 flex flex-col justify-between shadow-2xs">
               <div>
                 <div className="flex items-center gap-2.5 mb-5">
-                  <RefreshCw className="w-5 h-5 text-[#3E502A]" />
+                  <RefreshCw className="w-5 h-5" style={{ color: theme.primary }} />
                   <h3 className="text-lg font-bold text-[#1A2418]">
                     {lang === 'bn' ? 'রিভিশন ও সাপোর্ট সুবিধা' : 'Revisions & Support'}
                   </h3>
@@ -538,7 +645,10 @@ export default function App() {
                         key={row.title}
                         className="flex items-start gap-3 p-3 rounded-xl bg-[#F8F7F3] border border-[#ECE9E0]"
                       >
-                        <div className="w-9 h-9 rounded-lg bg-[#E9EFE0] text-[#3E502A] flex items-center justify-center shrink-0">
+                        <div
+                          className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                          style={{ backgroundColor: theme.softBg, color: theme.primary }}
+                        >
                           <Icon className="w-4 h-4" />
                         </div>
                         <div>
@@ -554,29 +664,46 @@ export default function App() {
               </div>
             </div>
 
-            {/* Right 5 Cols: Dark Botanical Investment Card (Matches Image 1 Bottom-Right!) */}
-            <div className="md:col-span-5 relative rounded-2xl overflow-hidden bg-[#192618] text-white p-6 sm:p-7 flex flex-col justify-between shadow-xl">
-              {/* Subtle Botanical Leaf Backdrop */}
+            {/* Right 5 Cols: Dark Botanical Investment Card */}
+            <div
+              className="md:col-span-5 relative rounded-2xl overflow-hidden text-white p-6 sm:p-7 flex flex-col justify-between shadow-xl"
+              style={{ backgroundColor: theme.darkCard }}
+            >
               <div
                 className="absolute inset-0 bg-cover bg-right opacity-40 mix-blend-luminosity"
                 style={{
                   backgroundImage: `url(${import.meta.env.BASE_URL}images/botanical-hero.jpg)`,
                 }}
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#192618] via-[#192618]/85 to-[#2B4021]/45" />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: `linear-gradient(90deg, ${theme.darkCard} 0%, ${theme.darkCard}CC 60%, transparent 100%)`,
+                }}
+              />
 
               <div className="relative z-10">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#D5E1BD]">
+                <div
+                  className="inline-flex items-center gap-2 text-xs font-semibold"
+                  style={{ color: theme.sage }}
+                >
                   <Coins className="w-4 h-4" />
                   <span>{lang === 'bn' ? 'ইনভেস্টমেন্ট' : 'Investment'}</span>
                 </div>
                 <div className="text-xs text-white/70 mt-4">
                   {lang === 'bn' ? 'মোট প্রজেক্ট বাজেট' : 'Total Project Cost'}
                 </div>
-                <div className="text-3xl sm:text-4xl font-extrabold font-mono-code text-white mt-1">
-                  {formatBDT(grandTotalBDT, lang)}
+                <div className="flex items-baseline gap-2.5 mt-1">
+                  <span className="text-3xl sm:text-4xl font-extrabold font-mono-code text-white">
+                    {fmt(grandTotal)}
+                  </span>
+                  {config.discountBDT > 0 && (
+                    <span className="text-xs font-mono-code text-white/50 line-through">
+                      {fmt(grandTotal + config.discountBDT)}
+                    </span>
+                  )}
                 </div>
-                <div className="text-[11px] text-[#C8D8A8] mt-1">
+                <div className="text-[11px] mt-1" style={{ color: theme.sage }}>
                   {selectedAddons.length > 0
                     ? lang === 'bn'
                       ? `মূল প্যাকেজ + ${num(selectedAddons.length)}টি অ্যাড-অন`
@@ -590,7 +717,8 @@ export default function App() {
               <div className="relative z-10 mt-6">
                 <a
                   href="#addons"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#D5E1BD] hover:bg-[#C6D6A8] text-[#162015] font-bold text-sm transition shadow-md"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-[#162015] font-bold text-sm transition shadow-md"
+                  style={{ backgroundColor: theme.sage }}
                 >
                   <span>{lang === 'bn' ? 'শুরু করুন' : 'Let’s Get Started'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -602,28 +730,36 @@ export default function App() {
       </section>
 
       {/* =====================================================================
-          ADD-ON PACKAGES & CORE RIBBON & SUMMARY BAR (MATCHES IMAGE 2!)
+          ADD-ON PACKAGES & CORE RIBBON & SUMMARY BAR
       ===================================================================== */}
-      <ScopeBuilderSection
-        lang={lang}
-        config={config}
-        selectedAddons={selectedAddons}
-        setSelectedAddons={setSelectedAddons}
-        clientName={clientName}
-        setClientName={setClientName}
-        brandNote={brandNote}
-        setBrandNote={setBrandNote}
-      />
+      {config.sections?.addons !== false && (
+        <ScopeBuilderSection
+          lang={lang}
+          config={config}
+          theme={theme}
+          selectedAddons={selectedAddons}
+          setSelectedAddons={setSelectedAddons}
+          clientName={clientName}
+          setClientName={setClientName}
+          brandNote={brandNote}
+          setBrandNote={setBrandNote}
+        />
+      )}
 
       {/* =====================================================================
-          INTERACTIVE BRAND EXPERIENCE STUDIO (BOTTLE LOGO LAB & 20P BOOK)
+          INTERACTIVE BRAND EXPERIENCE STUDIO
       ===================================================================== */}
-      <ExperienceShowcaseSection lang={lang} copy={copy} />
+      {config.sections?.visualStudio !== false && (
+        <ExperienceShowcaseSection lang={lang} copy={copy} />
+      )}
 
       {/* =====================================================================
           CLEAN FOOTER WITH DISCRETE AGENCY ADMIN TRIGGER
       ===================================================================== */}
-      <footer className="bg-[#162015] text-white/70 py-10 no-print">
+      <footer
+        className="text-white/70 py-10 no-print"
+        style={{ backgroundColor: theme.heroBg }}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-[#FAF8F4] p-1.5 flex items-center justify-center shrink-0">
@@ -654,7 +790,72 @@ export default function App() {
       </footer>
 
       {/* =====================================================================
-          DELIVERABLE DETAIL MODAL (SHOWS ANIMATED VISUAL + FULL BREAKDOWN)
+          FLOATING MOUSE-HOVER PREVIEW POPUP WINDOW (DESKTOP HOVER!)
+      ===================================================================== */}
+      <AnimatePresence>
+        {hoveredPreview && !activeDeliverable && (
+          <motion.div
+            key={hoveredPreview.item.id}
+            initial={{ opacity: 0, scale: 0.94, y: hoveredPreview.above ? 8 : -8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+            style={{
+              left: hoveredPreview.x,
+              top: hoveredPreview.y,
+              transform: hoveredPreview.above
+                ? 'translate(-50%, -100%)'
+                : 'translate(-50%, 0%)',
+            }}
+            className="fixed z-[85] w-[340px] pointer-events-none rounded-2xl bg-white border border-[#D8D4C8] shadow-[0_24px_60px_rgba(16,24,16,0.28)] overflow-hidden no-print"
+          >
+            {/* Animated SVG Preview */}
+            <div className="relative h-32 bg-[#121218]">
+              <ItemVisual id={hoveredPreview.item.id} className="w-full h-full" />
+              <span
+                className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono-code font-bold shadow"
+                style={{ backgroundColor: theme.heroBg, color: theme.sage }}
+              >
+                #{hoveredPreview.item.number[lang]} · {hoveredPreview.item.badge[lang]}
+              </span>
+            </div>
+
+            {/* Hover Popup Body */}
+            <div className="p-4 space-y-2.5">
+              <div>
+                <div className="font-bold text-sm text-[#1A2418] leading-snug">
+                  {hoveredPreview.item.title[lang].split(' (')[0]}
+                </div>
+                <p className="text-[11.5px] text-[#556052] mt-1 leading-relaxed line-clamp-2">
+                  {hoveredPreview.item.shortDesc[lang]}
+                </p>
+              </div>
+
+              <div className="space-y-1 pt-2 border-t border-[#ECE9E0]">
+                {hoveredPreview.item.deliverables[lang].slice(0, 2).map((line) => (
+                  <div key={line} className="flex items-start gap-1.5 text-[11px] text-[#283425]">
+                    <Check
+                      className="w-3.5 h-3.5 shrink-0 mt-0.5"
+                      style={{ color: theme.primary }}
+                    />
+                    <span className="line-clamp-1">{line}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-1 flex items-center justify-between text-[10px] font-mono-code text-[#6B7468]">
+                <span>✓ {copy.includedTag}</span>
+                <span className="font-semibold" style={{ color: theme.primary }}>
+                  {lang === 'bn' ? 'বিস্তারিত দেখতে ক্লিক করুন →' : 'Click for full details →'}
+                </span>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* =====================================================================
+          DELIVERABLE DETAIL MODAL (ON CLICK / MOBILE TAP)
       ===================================================================== */}
       <AnimatePresence>
         {activeDeliverable && (
@@ -673,7 +874,6 @@ export default function App() {
               exit={{ opacity: 0, scale: 0.94, y: 14 }}
               className="relative w-full max-w-xl rounded-3xl bg-white border border-[#E2DFD6] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
             >
-              {/* Animated SVG Preview Banner */}
               <div className="relative bg-[#121218] h-48 sm:h-52 shrink-0">
                 <ItemVisual id={activeDeliverable.id} className="w-full h-full" />
                 <button
@@ -683,12 +883,14 @@ export default function App() {
                 >
                   <X className="w-4 h-4" />
                 </button>
-                <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#192418]/85 text-[#D5E1BD] text-[11px] font-mono-code font-bold border border-white/15">
+                <span
+                  className="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-mono-code font-bold border border-white/15"
+                  style={{ backgroundColor: `${theme.heroBg}E0`, color: theme.sage }}
+                >
                   #{activeDeliverable.number[lang]} · {activeDeliverable.badge[lang]}
                 </span>
               </div>
 
-              {/* Detail Content */}
               <div className="p-5 sm:p-7 overflow-y-auto space-y-4">
                 <div>
                   <h3 className="text-xl sm:text-2xl font-bold text-[#1A2418]">
@@ -699,7 +901,10 @@ export default function App() {
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#EDF2E3] border border-[#D1DFB8] text-xs text-[#203018]">
+                <div
+                  className="p-3.5 rounded-xl border text-xs text-[#203018]"
+                  style={{ backgroundColor: theme.softBg, borderColor: theme.softBorder }}
+                >
                   <strong className="font-bold block mb-0.5">{copy.whyCosmetics}</strong>
                   {activeDeliverable.cosmeticsImpact[lang]}
                 </div>
@@ -714,7 +919,10 @@ export default function App() {
                         key={line}
                         className="flex items-start gap-2 text-xs sm:text-sm text-[#243021] font-medium"
                       >
-                        <Check className="w-4 h-4 text-[#3E502A] shrink-0 mt-0.5" />
+                        <Check
+                          className="w-4 h-4 shrink-0 mt-0.5"
+                          style={{ color: theme.primary }}
+                        />
                         <span>{line}</span>
                       </li>
                     ))}
@@ -722,7 +930,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Prev / Next Navigation Footer */}
               <div className="px-5 sm:px-7 py-3.5 bg-[#F7F5F0] border-t border-[#E6E3DA] flex items-center justify-between">
                 <button
                   type="button"
@@ -733,7 +940,8 @@ export default function App() {
                         : activeDeliverableIdx - 1;
                     setActiveDeliverableId(enabledDeliverables[prev].id);
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3E502A] hover:text-[#1A2418] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold hover:opacity-80 cursor-pointer"
+                  style={{ color: theme.primary }}
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>{lang === 'bn' ? 'পূর্ববর্তী' : 'Previous'}</span>
@@ -750,7 +958,8 @@ export default function App() {
                         : activeDeliverableIdx + 1;
                     setActiveDeliverableId(enabledDeliverables[next].id);
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3E502A] hover:text-[#1A2418] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold hover:opacity-80 cursor-pointer"
+                  style={{ color: theme.primary }}
                 >
                   <span>{lang === 'bn' ? 'পরবর্তী' : 'Next'}</span>
                   <ChevronRight className="w-4 h-4" />
@@ -762,7 +971,7 @@ export default function App() {
       </AnimatePresence>
 
       {/* =====================================================================
-          AGENCY ADMIN PANEL (EDIT PACKAGES PER CLIENT)
+          ADVANCED 5-TAB AGENCY ADMIN PANEL
       ===================================================================== */}
       <AdminPanel
         isOpen={adminOpen}
