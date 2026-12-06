@@ -34,6 +34,17 @@ import {
   PenTool,
   Coins,
   Tag,
+  UserCircle,
+  Share2,
+  CreditCard,
+  Box,
+  ShoppingBag,
+  Shapes,
+  ListChecks,
+  Video,
+  Store,
+  Gift,
+  Package,
 } from 'lucide-react';
 import {
   UI_COPY,
@@ -68,10 +79,24 @@ const DELIVERABLE_ICONS = {
   'typography-system': Type,
   'visual-brand-guideline': FileText,
   'printing-materials-guideline': Printer,
-  'dedicated-support-manager': Headphones,
   'delivery-time': Clock,
   revisions: RefreshCw,
   'file-support': FolderCheck,
+  'social-profile-cover': UserCircle,
+  'social-post-designs': Share2,
+  'stationery-suite': CreditCard,
+  'hero-label-3d': Box,
+  'shopping-bag-seal': ShoppingBag,
+  'color-shade-architecture': Palette,
+  'brand-pattern-system': Shapes,
+  'packaging-inci-structure': ListChecks,
+  // Promoted add-on fallbacks
+  'packaging-3sku': Package,
+  'renders-3d': Box,
+  'pr-unboxing-kit': Gift,
+  'motion-reel-pack': Video,
+  'social-launch-templates': Share2,
+  'ecommerce-storefront': Store,
 };
 
 const PROJECT_FLOW_STEPS = [
@@ -532,7 +557,10 @@ export default function App() {
           {/* 4-Column Compact Pill Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {filteredDeliverables.map((item) => {
-              const Icon = DELIVERABLE_ICONS[item.id] || Sparkles;
+              const Icon =
+                DELIVERABLE_ICONS[item.id] ||
+                DELIVERABLE_ICONS[item.visualId] ||
+                Sparkles;
               const isPrintHighlight = item.id === 'printing-materials-guideline';
 
               return (
