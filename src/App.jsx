@@ -568,6 +568,14 @@ export default function App() {
                       <div className="font-semibold text-[13px] sm:text-sm text-[#1A2418] leading-snug line-clamp-2">
                         {item.title[lang].split(' (')[0]}
                       </div>
+                      {item.isBonus && (
+                        <span
+                          className="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-mono-code font-bold uppercase tracking-wider"
+                          style={{ backgroundColor: theme.softBg, color: theme.primary }}
+                        >
+                          {lang === 'bn' ? 'বোনাস' : 'Bonus'}
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -809,12 +817,20 @@ export default function App() {
             }}
             className="fixed z-[85] w-[340px] pointer-events-none rounded-2xl bg-white border border-[#D8D4C8] shadow-[0_24px_60px_rgba(16,24,16,0.28)] overflow-hidden no-print"
           >
-            {/* Animated SVG Preview */}
-            <div className="relative h-32 bg-[#121218]">
-              <ItemVisual
-                id={hoveredPreview.item.visualId || hoveredPreview.item.id}
-                className="w-full h-full"
-              />
+            {/* Animated SVG or Real Mockup Preview */}
+            <div className="relative h-36 bg-[#121218]">
+              {hoveredPreview.item.previewImage ? (
+                <img
+                  src={`${import.meta.env.BASE_URL}${hoveredPreview.item.previewImage}`}
+                  alt={hoveredPreview.item.title[lang]}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <ItemVisual
+                  id={hoveredPreview.item.visualId || hoveredPreview.item.id}
+                  className="w-full h-full"
+                />
+              )}
               <span
                 className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono-code font-bold shadow"
                 style={{ backgroundColor: theme.heroBg, color: theme.sage }}
@@ -877,11 +893,19 @@ export default function App() {
               exit={{ opacity: 0, scale: 0.94, y: 14 }}
               className="relative w-full max-w-xl rounded-3xl bg-white border border-[#E2DFD6] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
             >
-              <div className="relative bg-[#121218] h-48 sm:h-52 shrink-0">
-                <ItemVisual
-                  id={activeDeliverable.visualId || activeDeliverable.id}
-                  className="w-full h-full"
-                />
+              <div className="relative bg-[#121218] h-52 sm:h-60 shrink-0">
+                {activeDeliverable.previewImage ? (
+                  <img
+                    src={`${import.meta.env.BASE_URL}${activeDeliverable.previewImage}`}
+                    alt={activeDeliverable.title[lang]}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <ItemVisual
+                    id={activeDeliverable.visualId || activeDeliverable.id}
+                    className="w-full h-full"
+                  />
+                )}
                 <button
                   type="button"
                   onClick={() => setActiveDeliverableId(null)}

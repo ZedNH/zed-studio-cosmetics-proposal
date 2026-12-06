@@ -477,7 +477,7 @@ const Guideline = () => (
     </E>
     <circle className="av av-ring" pathLength="1" style={{ '--d': '0.5s', animationDuration: '1.4s' }} cx="238" cy="74" r="34" fill="none" stroke={G} strokeWidth="2" strokeLinecap="round" transform="rotate(-90 238 74)" />
     <E k="pop" d={1}>
-      <T x="238" y="82" size={28} fill={G} weight={800}>20</T>
+      <T x="238" y="82" size={28} fill={G} weight={800}>25</T>
       <T x="238" y="104" size={7}>PAGES</T>
     </E>
   </>
@@ -897,6 +897,7 @@ const MAP = {
   'industry-analysis': Industry,
   'sound-pronunciation': Sound,
   'social-cover-kit': SocialKit,
+  'social-launch-templates': SocialKit,
   'packaging-3sku': Packaging,
   'renders-3d': Renders3D,
   'pr-unboxing-kit': PrKit,

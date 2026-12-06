@@ -119,82 +119,82 @@ const SURFACE_FINISHES = [
 
 const GUIDELINE_CHAPTERS = [
   {
-    pages: { en: 'Pages 01–04', bn: 'পৃষ্ঠা ০১–০৪' },
+    pages: { en: 'Pages 01–05', bn: 'পৃষ্ঠা ০১–০৫' },
     shortTab: { en: '01 · Brand Story', bn: '০১ · ব্র্যান্ড স্টোরি' },
     headline: {
       en: 'Brand Positioning, Persona & Voice',
       bn: 'ব্র্যান্ড পজিশনিং, ক্রেতা প্রোফাইল ও স্টোরি',
     },
     summary: {
-      en: 'Sets your strategic foundation—brand manifesto, market positioning matrix, target skincare buyer personas, and copywriting voice rules.',
+      en: 'Sets your strategic foundation—brand manifesto, market positioning matrix, competitor whitespace, target skincare buyer personas, and copywriting voice rules.',
       bn: 'আপনার ব্র্যান্ডের মূল গল্প, পজিশনিং, টার্গেট ক্রেতা প্রোফাইল এবং সোশ্যাল মিডিয়া ও বক্সে লেখার টোন-অব-ভয়েস সুস্পষ্টভাবে সাজানো থাকে।',
     },
     bullets: {
-      en: ['Market Positioning Map', 'Target Buyer Personas', 'Origin Story & Taglines', 'Voice & Messaging Rules'],
-      bn: ['মার্কেট পজিশনিং ম্যাপ', 'টার্গেট কাস্টমার প্রোফাইল', 'ব্র্যান্ড স্টোরি ও ট্যাগলাইন', 'টোন-অব-ভয়েস গাইড'],
+      en: ['Market Positioning Map', 'Competitor Whitespace', 'Target Buyer Personas', 'Voice & Messaging Rules'],
+      bn: ['মার্কেট পজিশনিং ম্যাপ', 'কম্পিটিটর বিশ্লেষণ', 'টার্গেট কাস্টমার প্রোফাইল', 'টোন-অব-ভয়েস গাইড'],
     },
     mode: 'bookPhoto',
   },
   {
-    pages: { en: 'Pages 05–08', bn: 'পৃষ্ঠা ০৫–০৮' },
-    shortTab: { en: '02 · Logo Rules', bn: '০২ · লোগো গাইড' },
+    pages: { en: 'Pages 06–10', bn: 'পৃষ্ঠা ০৬–১০' },
+    shortTab: { en: '02 · Logo & Pattern', bn: '০২ · লোগো ও প্যাটার্ন' },
     headline: {
-      en: '4-Stage Logo Geometry & Clear-Space',
-      bn: '৪-ধাপের লোগো গ্রিড ও সঠিক ব্যবহারবিধি',
+      en: '4-Stage Logo Geometry & Monogram Pattern',
+      bn: '৪-ধাপের লোগো গ্রিড ও ব্র্যান্ড প্যাটার্ন',
     },
     summary: {
-      en: 'Protects visual precision with mathematical construction grids, safe clear-space margins, minimum print sizes, and "Do Not" misuse examples.',
-      bn: 'লোগোর নিখুঁত অনুপাত, চারপাশের ফাঁকা জায়গা (Clear-Space), সর্বনিম্ন প্রিন্ট সাইজ এবং ভুল ব্যবহার এড়ানোর নিয়মাবলি।',
+      en: 'Protects visual precision with mathematical construction grids, safe clear-space margins, minimum print sizes, custom pattern tiles, and misuse guardrails.',
+      bn: 'লোগোর নিখুঁত অনুপাত, ক্লিয়ার-স্পেস, সর্বনিম্ন প্রিন্ট সাইজ, কাস্টম মনোগ্রাম প্যাটার্ন এবং ভুল ব্যবহার এড়ানোর নিয়মাবলি।',
     },
     bullets: {
-      en: ['4 Responsive Lockup Grids', 'Safe Clear-Space Margins', 'Millimeter Print Minimums', 'Logo Misuse Guardrails'],
-      bn: ['৪টি রেসপনসিভ লোগো গ্রিড', 'ক্লিয়ার-স্পেস মার্জিন', 'সর্বনিম্ন প্রিন্ট মাপ (মিমি)', 'লোগো ব্যবহারের সতর্কতা'],
+      en: ['4 Responsive Lockup Grids', 'Safe Clear-Space Margins', 'Bespoke Monogram Pattern', 'Logo Misuse Guardrails'],
+      bn: ['৪টি রেসপনসিভ লোগো গ্রিড', 'ক্লিয়ার-স্পেস মার্জিন', 'কাস্টম মনোগ্রাম প্যাটার্ন', 'লোগো ব্যবহারের সতর্কতা'],
     },
     mode: 'bookPhoto',
   },
   {
-    pages: { en: 'Pages 09–12', bn: 'পৃষ্ঠা ০৯–১২' },
+    pages: { en: 'Pages 11–15', bn: 'পৃষ্ঠা ১১–১৫' },
     shortTab: { en: '03 · Color System', bn: '০৩ · কালার কোড' },
     headline: {
-      en: 'Pantone, CMYK & Digital Color Formulas',
-      bn: 'Pantone, CMYK ও ডিজিটাল কালার সিস্টেম',
+      en: 'Pantone, CMYK & Cosmetic Shade Formulas',
+      bn: 'Pantone, CMYK ও কসমেটিক কালার সিস্টেম',
     },
     summary: {
       en: 'Ensures exact color matching from Instagram screens to physical cosmetic boxes with calibrated HEX, RGB, CMYK, and Pantone codes.',
       bn: 'মোবাইল স্ক্রিন থেকে শুরু করে ফিজিক্যাল বক্স প্রিন্টিংয়ে হুবহু এক রঙ রাখতে Pantone, CMYK, RGB ও HEX কালার কোড।',
     },
     bullets: {
-      en: ['Primary & Secondary Shades', 'Pantone Coated / Uncoated', 'CMYK Packaging Ink Mix', 'Color Balance Ratios'],
-      bn: ['প্রাইমারি ও সেকেন্ডারি কালার', 'Pantone কোটেড / আনকোটেড কোড', 'প্রিন্টিং প্রেসের CMYK অনুপাত', 'রঙ ব্যবহারের ভারসাম্য'],
+      en: ['Primary & Secondary Shades', 'Pantone Coated / Uncoated', 'CMYK Packaging Ink Mix', 'Multi-SKU Shade Ratios'],
+      bn: ['প্রাইমারি ও সেকেন্ডারি কালার', 'Pantone কোটেড / আনকোটেড কোড', 'প্রিন্টিং প্রেসের CMYK অনুপাত', 'SKU কালার কোডিং'],
     },
     mode: 'palette',
   },
   {
-    pages: { en: 'Pages 13–16', bn: 'পৃষ্ঠা ১৩–১৬' },
-    shortTab: { en: '04 · Typography', bn: '০৪ · টাইপোগ্রাফি' },
+    pages: { en: 'Pages 16–20', bn: 'পৃষ্ঠা ১৬–২০' },
+    shortTab: { en: '04 · Typography & INCI', bn: '০৪ · টাইপোগ্রাফি' },
     headline: {
       en: 'Luxury Display & 6pt Ingredient Hierarchy',
       bn: 'প্রিমিয়াম হেডলাইন ও ইনগ্রেডিয়েন্ট ফন্ট সিস্টেম',
     },
     summary: {
-      en: 'Pairs high-fashion product title fonts with clean clinical typography for directions, net weight (30 ml), and back-of-pack INCI lists.',
+      en: 'Pairs high-fashion product title fonts with clean clinical typography for directions, net weight (30 ml), PAO symbols, and back-of-pack INCI lists.',
       bn: 'প্রোডাক্টের নামের আভিজাত্য এবং পেছনের ছোট উপাদান তালিকা (INCI) ও ব্যবহারবিধি স্পষ্ট পড়ার উপযোগী ফন্ট সিস্টেম।',
     },
     bullets: {
-      en: ['Display Title Serif', 'Clean Body Sans-Serif', '6pt INCI Label Spec', 'Volume & Metric Pairing'],
-      bn: ['প্রিমিয়াম ডিসপ্লে ফন্ট', 'ক্লিন বডি টাইপফেস', 'ছোট ইনগ্রেডিয়েন্ট ফন্ট স্পেক', 'ওজন ও পরিমাপ লেখার নিয়ম'],
+      en: ['Display Title Serif', 'Clean Body Sans-Serif', '6pt INCI Label Spec', 'Volume & PAO Pairing'],
+      bn: ['প্রিমিয়াম ডিসপ্লে ফন্ট', 'ক্লিন বডি টাইপফেস', 'ছোট ইনগ্রেডিয়েন্ট ফন্ট স্পেক', 'ওজন ও PAO আইকন গাইড'],
     },
     mode: 'typography',
   },
   {
-    pages: { en: 'Pages 17–20', bn: 'পৃষ্ঠা ১৭–২০' },
-    shortTab: { en: '05 · Print & Foil', bn: '০৫ · প্রিন্ট ও ফয়েল' },
+    pages: { en: 'Pages 21–25', bn: 'পৃষ্ঠা ২১–২৫' },
+    shortTab: { en: '05 · Print & Mockups', bn: '০৫ · প্রিন্ট ও মকআপ' },
     headline: {
-      en: 'Printing Materials, GSM & Foil Specifications',
+      en: 'Printing Materials, GSM, Foil & Brand Mockups',
       bn: 'প্রিন্টিং ম্যাটেরিয়ালস, পেপার GSM ও ফয়েল গাইড',
     },
     summary: {
-      en: 'Your factory-ready production guide covering 350–400 GSM boards, soft-touch matte lamination, gold hot-foil codes, and blind embossing.',
+      en: 'Your factory-ready production guide covering 350–400 GSM boards, soft-touch matte lamination, gold hot-foil codes, blind embossing, and packaging mockups.',
       bn: 'ফ্যাক্টরি ও প্রিন্টিং প্রেসের জন্য ৩৫০–৪০০ GSM পেপার বোর্ড, সফট-টাচ ল্যামিনেশন, গোল্ড ফয়েল এবং এমবোসিং গাইডলাইন।',
     },
     bullets: {
@@ -206,11 +206,11 @@ const GUIDELINE_CHAPTERS = [
 ];
 
 export default function ExperienceShowcaseSection({ lang, copy }) {
-  const [activeStudioTab, setActiveStudioTab] = useState('logo'); // 'logo' | 'book'
+  const [activeStudioTab, setActiveStudioTab] = useState('book'); // Default to 25-Page Brand Book Mockup Preview!
   const [activeVar, setActiveVar] = useState(LOGO_VARIATIONS[0]);
   const [finish, setFinish] = useState(SURFACE_FINISHES[0]);
   const [brandName, setBrandName] = useState('AETHELIA');
-  const [chapterIdx, setChapterIdx] = useState(2); // Start on vibrant Palette or Chapter 1? Let's start on 0!
+  const [chapterIdx, setChapterIdx] = useState(0); // Start on real open Brand Book Mockup photo!
   const [copiedHex, setCopiedHex] = useState(null);
 
   const cleanName = (brandName || 'AETHELIA').toUpperCase().slice(0, 13);
@@ -393,7 +393,7 @@ export default function ExperienceShowcaseSection({ lang, copy }) {
               >
                 <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span className="sm:hidden">
-                  {lang === 'bn' ? '২০ পৃষ্ঠার গাইডবুক' : '20-Page Brand Book'}
+                  {lang === 'bn' ? '২৫ পৃষ্ঠার ব্র্যান্ড বুক' : '25-Page Brand Book'}
                 </span>
                 <span className="hidden sm:inline">{copy.studioTabBook}</span>
               </button>
@@ -769,7 +769,7 @@ export default function ExperienceShowcaseSection({ lang, copy }) {
                   <div className="lg:col-span-6 p-6 sm:p-10 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col justify-between">
                     <div>
                       <span className="inline-block px-3 py-1 rounded-full bg-[#FFC800]/15 text-[#FFC800] text-xs font-mono-code mb-3">
-                        {currentChapter.pages[lang]} · 20-Page Master Book
+                        {currentChapter.pages[lang]} · 25-Page Master Brand Book
                       </span>
                       <h4 className="font-editorial text-2xl sm:text-4xl text-white leading-snug">
                         {currentChapter.headline[lang]}
@@ -896,7 +896,7 @@ export default function ExperienceShowcaseSection({ lang, copy }) {
                       <div className="space-y-3.5">
                         <img
                           src={`${import.meta.env.BASE_URL}images/brand-guideline.jpg`}
-                          alt="20-Page Visual Brand Guideline Book"
+                          alt="25-Page Visual Brand Book Mockup"
                           className="w-full h-56 sm:h-64 object-cover rounded-2xl border border-white/15"
                         />
                         <div className="px-4 py-3 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between text-xs">
@@ -905,7 +905,7 @@ export default function ExperienceShowcaseSection({ lang, copy }) {
                               ? 'প্রিন্ট-রেডি এবং ডিজিটাল ব্র্যান্ড বুক হিসেবে হস্তান্তর'
                               : 'Delivered as Print-Ready + Digital Brand Bible'}
                           </span>
-                          <span className="font-mono-code font-bold text-[#FFC800]">20 Pages</span>
+                          <span className="font-mono-code font-bold text-[#FFC800]">25 Pages</span>
                         </div>
                       </div>
                     )}

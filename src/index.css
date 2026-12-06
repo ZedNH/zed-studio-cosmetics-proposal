@@ -141,10 +141,10 @@
   }
 
   .pq-doc {
-    padding: 11mm 14mm;
+    padding: 9mm 13mm;
     font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
-    font-size: 8.4pt;
-    line-height: 1.35;
+    font-size: 8pt;
+    line-height: 1.28;
     color: #111115;
     height: 296mm;
     overflow: hidden;
@@ -179,10 +179,10 @@
     background: #192418; color: #D5E1BD; padding: 2px 8px; border-radius: 10px; margin-bottom: 4px;
   }
   .pq-list { list-style: none; margin: 0; padding: 0; }
-  .pq-list li { display: flex; align-items: center; gap: 6px; padding: 2.5px 0; border-bottom: 0.5px solid #E4E0D6; font-weight: 600; font-size: 8pt; }
+  .pq-list li { display: flex; align-items: center; gap: 5px; padding: 1.6px 0; border-bottom: 0.5px solid #E4E0D6; font-weight: 600; font-size: 7.4pt; }
   .pq-item-num {
-    flex: none; width: 17px; height: 15px; border-radius: 4px; background: #D5E1BD; color: #192418;
-    font-size: 6.8pt; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    flex: none; width: 16px; height: 13px; border-radius: 3px; background: #D5E1BD; color: #192418;
+    font-size: 6.3pt; font-weight: 800; display: flex; align-items: center; justify-content: center;
   }
   .pq-table { width: 100%; border-collapse: collapse; }
   .pq-table td { padding: 4px 6px; border-bottom: 0.5px solid #E4E0D6; }

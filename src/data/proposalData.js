@@ -2,10 +2,10 @@ export const AGENCY_INFO = {
   name: 'ZED Studio',
   basePriceBDT: 45000,
   deliveryWeeks: 3,
-  revisionRounds: 3,
+  revisionRounds: 4,
   strategySessions: 5,
   fileSupportYears: 1,
-  guidelinePages: 20,
+  guidelinePages: 25,
 };
 
 const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
@@ -34,33 +34,33 @@ export const UI_COPY = {
     heroSubtitle:
       'A complete 3-week brand strategy, naming, responsive visual identity, and print production package—crafted by ZED Studio to launch your cosmetics brand with luxury market authority.',
     quotationCardLabel: 'Official Quotation · Core Package',
-    quotationIncludes: '20 Complete Brand & Print Deliverables Included',
-    quotationMeta: '3 Weeks Delivery · 3 Revisions · 1-Year File Support',
-    exploreScopeBtn: 'View All 20 Deliverables',
+    quotationIncludes: '28 Complete Brand, Strategy, Mockup & Print Deliverables Included',
+    quotationMeta: '3 Weeks Delivery · 4 Revisions · 25-Page Brand Book · 1-Year Support',
+    exploreScopeBtn: 'View All 28 Deliverables',
     customizeBtn: 'Customize Package',
     stats: [
-      { num: '20', label: 'Included Deliverables' },
-      { num: '05', label: 'Brand Name Options' },
+      { num: '28', label: 'Included Deliverables' },
+      { num: '07', label: 'Brand Name Options' },
       { num: '04', label: 'Responsive Logo Marks' },
-      { num: '20p', label: 'Brand & Print Bible' },
+      { num: '25p', label: 'Visual Brand Book' },
     ],
     // Deliverables Section
     scopeBadge: 'Included in 45,000 BDT Quotation',
     scopeTitle: 'What Is Included in Your',
     scopeTitleItalic: 'Core Launch Package',
     scopeDesc:
-      'Tap any of the 20 deliverables below to see exactly what ZED Studio creates for your cosmetics brand and the files you receive.',
-    expandAll: 'Expand All 20',
+      'Tap any of the 28 deliverables below to see exactly what ZED Studio creates for your cosmetics brand and the files you receive.',
+    expandAll: 'Expand All 28',
     collapseAll: 'Collapse All',
     includedTag: 'Included',
     whyCosmetics: 'Why It Matters for Cosmetics:',
     whatYouGet: 'Deliverables You Receive:',
     // Experience What You Receive Section
     expBadge: 'Experience What You Receive',
-    expTitle: 'See How Your Cosmetics Brand',
-    expTitleAccent: 'Comes to Life.',
+    expTitle: '25-Page Brand Book Mockup &',
+    expTitleAccent: 'Interactive Preview.',
     expDesc:
-      'Explore the tangible quality of your deliverables—test your 4-stage responsive logo on real cosmetic vessels, inspect luxury foil & paper stocks, and flip through your 20-page Brand Guideline.',
+      'Preview your 25-Page Visual Brand Book spread by spread, inspect real foil & printing specs, and test your 4-stage responsive logo live on cosmetic bottles and boxes.',
     bento: [
       {
         tag: 'Bottle, Jar & Box Precision',
@@ -68,9 +68,9 @@ export const UI_COPY = {
         desc: 'Every mark is proportion-tested across curved serum droppers, frosted cream jars, and embossed outer cartons.',
       },
       {
-        tag: '20-Page Master Manual',
-        title: 'Visual Brand Guideline Book',
-        desc: 'Complete rules for logo clear-space, Pantone/CMYK color formulas, and packaging typography.',
+        tag: '25-Page Master Manual',
+        title: '25-Page Visual Brand Book Mockup',
+        desc: 'Expanded 25-page brand bible covering positioning, logo clear-space, Pantone/CMYK formulas, patterns, and packaging typography.',
       },
       {
         tag: 'Tactile Print Engineering',
@@ -79,7 +79,7 @@ export const UI_COPY = {
       },
     ],
     studioTabLogo: '01 · Interactive Bottle & Logo Lab',
-    studioTabBook: '02 · 20-Page Brand Book & Print Specs',
+    studioTabBook: '02 · 25-Page Brand Book Mockup Preview',
     footerTagline: 'Brand Strategy, Naming, Identity & Luxury Cosmetics Packaging Studio',
     footerNote: 'Official Project Proposal & Quotation · Prepared by ZED Studio',
   },
@@ -128,9 +128,9 @@ export const UI_COPY = {
         desc: 'সিরাম ড্রপার, ফ্রস্টেড ক্রিম জার এবং এমবোসড বক্সে নিখুঁত অনুপাত ও প্রিমিয়াম ভিজ্যুয়াল লুক।',
       },
       {
-        tag: '২০ পৃষ্ঠার মাস্টার গাইডবুক',
-        title: 'ভিজ্যুয়াল ব্র্যান্ড গাইডলাইন বুক',
-        desc: 'লোগো ক্লিয়ার-স্পেস, Pantone/CMYK কালার কোড এবং প্যাকেজিং টাইপোগ্রাফির পূর্ণাঙ্গ নিয়মাবলি।',
+        tag: '২৫ পৃষ্ঠার মাস্টার গাইডবুক',
+        title: '২৫ পৃষ্ঠার ভিজ্যুয়াল ব্র্যান্ড বুক মকআপ',
+        desc: 'লোগো ক্লিয়ার-স্পেস, Pantone/CMYK কালার কোড, প্যাটার্ন এবং প্যাকেজিং টাইপোগ্রাফির পূর্ণাঙ্গ ২৫ পৃষ্ঠার ম্যানুয়াল।',
       },
       {
         tag: 'প্রিন্টিং ও ফয়েল স্পেসিফিকেশন',
@@ -139,7 +139,7 @@ export const UI_COPY = {
       },
     ],
     studioTabLogo: '০১ · ইন্টারঅ্যাক্টিভ বোতল ও লোগো ল্যাব',
-    studioTabBook: '০২ · ২০ পৃষ্ঠার ব্র্যান্ড বুক ও প্রিন্ট গাইড',
+    studioTabBook: '০২ · ২৫ পৃষ্ঠার ব্র্যান্ড বুক মকআপ প্রিভিউ',
     footerTagline: 'ব্র্যান্ড স্ট্র্যাটেজি, নামকরণ, ভিজ্যুয়াল আইডেন্টিটি ও কসমেটিকস প্যাকেজিং স্টুডিও',
     footerNote: 'অফিসিয়াল প্রজেক্ট প্রপোজাল ও কোটেশন · প্রস্তুতকারক: ZED Studio',
   },
@@ -328,11 +328,11 @@ export const CORE_DELIVERABLES = [
     id: 'name-options',
     number: { en: '06', bn: '০৬' },
     pillar: 'naming',
-    title: { en: 'Name Options – 5', bn: 'Name Options – 5 (৫টি ব্র্যান্ড নাম প্রস্তাবনা)' },
-    badge: { en: '5 Original Names', bn: '৫টি ইউনিক নাম' },
+    title: { en: 'Name Options – 7', bn: 'Name Options – 7 (৭টি ব্র্যান্ড নাম প্রস্তাবনা)' },
+    badge: { en: 'Upgraded · 7 Names', bn: 'আপগ্রেড · ৭টি নাম' },
     shortDesc: {
-      en: 'Five original, memorable cosmetics brand name candidates sculpted to look iconic on bottles.',
-      bn: 'বোতল ও প্যাকেজিংয়ে দারুণ দেখায় এমন ৫টি ইউনিক, অর্থবহ ও আকর্ষণীয় ব্র্যান্ড নাম।',
+      en: 'Seven original, memorable cosmetics brand name candidates sculpted to look iconic on bottles.',
+      bn: 'বোতল ও প্যাকেজিংয়ে দারুণ দেখায় এমন ৭টি ইউনিক, অর্থবহ ও আকর্ষণীয় ব্র্যান্ড নাম।',
     },
     detailDesc: {
       en: 'We craft 5 distinct brand name options—spanning botanical/scientific elegance, European luxury roots, and clean modern minimalist marks—tested for visual wordmark symmetry.',
@@ -421,11 +421,11 @@ export const CORE_DELIVERABLES = [
     id: 'tagline-ideas',
     number: { en: '09', bn: '০৯' },
     pillar: 'naming',
-    title: { en: '3 Tagline Ideas', bn: '3 Tagline Ideas (৩টি সিগনেচার ট্যাগলাইন)' },
-    badge: { en: '3 Slogans', bn: '৩টি স্লোগান' },
+    title: { en: '5 Tagline Ideas', bn: '5 Tagline Ideas (৫টি সিগনেচার ট্যাগলাইন)' },
+    badge: { en: 'Upgraded · 5 Slogans', bn: 'আপগ্রেড · ৫টি স্লোগান' },
     shortDesc: {
-      en: 'Three high-impact, memorable taglines crafted for packaging boxes, social bios, and ads.',
-      bn: 'প্যাকেজিং বক্স, সোশ্যাল বায়ো এবং বিজ্ঞাপনের জন্য ৩টি আকর্ষণীয় ও মনে রাখার মতো ট্যাগলাইন।',
+      en: 'Five high-impact, memorable taglines crafted for packaging boxes, social bios, and ads.',
+      bn: 'প্যাকেজিং বক্স, সোশ্যাল বায়ো এবং বিজ্ঞাপনের জন্য ৫টি আকর্ষণীয় ও মনে রাখার মতো ট্যাগলাইন।',
     },
     detailDesc: {
       en: 'Three distinct verbal hooks capturing efficacy, sensory ritual, and timeless confidence in 3–6 crisp words.',
@@ -611,32 +611,33 @@ export const CORE_DELIVERABLES = [
     id: 'visual-brand-guideline',
     number: { en: '15', bn: '১৫' },
     pillar: 'guidelines',
-    title: { en: 'Visual Brand Guideline (20 Pages)', bn: 'Visual Brand Guideline – 20 Pages (২০ পৃষ্ঠার ব্র্যান্ড গাইডবুক)' },
-    badge: { en: '20-Page Brand Bible', bn: '২০ পৃষ্ঠার গাইডবুক' },
+    previewImage: 'images/brand-guideline.jpg',
+    title: { en: 'Visual Brand Book (25 Pages)', bn: 'Visual Brand Book – 25 Pages (২৫ পৃষ্ঠার ব্র্যান্ড বুক)' },
+    badge: { en: 'Upgraded · 25 Pages', bn: 'আপগ্রেড · ২৫ পৃষ্ঠা' },
     shortDesc: {
-      en: 'A comprehensive 20-page master brand manual documenting every rule for logos, colors, fonts, and imagery.',
-      bn: 'লোগো, কালার কোড, ফন্ট ও ছবির ব্যবহারবিধি সংবলিত ২০ পৃষ্ঠার পূর্ণাঙ্গ মাস্টার ব্র্যান্ড ম্যানুয়াল।',
+      en: 'An expanded 25-page master brand book documenting every rule for logos, colors, patterns, fonts, and packaging.',
+      bn: 'লোগো, কালার কোড, প্যাটার্ন, ফন্ট ও প্যাকেজিংয়ের ব্যবহারবিধি সংবলিত ২৫ পৃষ্ঠার পূর্ণাঙ্গ মাস্টার ব্র্যান্ড বুক।',
     },
     detailDesc: {
-      en: 'Your brand’s permanent constitution—covering brand story, 4-stage logo grids, clear-space, misuse guardrails, HEX/RGB/CMYK/Pantone codes, typography, and photography rules across 20 designed pages.',
-      bn: 'ভবিষ্যতে যেকোনো ডিজাইনার, মার্কেটিং টিম বা প্রিন্টিং ফ্যাক্টরি যেন আপনার ব্র্যান্ডের মান অক্ষুণ্ণ রেখে কাজ করতে পারে, সেজন্য ২০ পৃষ্ঠার সুবিন্যস্ত ব্র্যান্ড গাইডবুক প্রদান করা হয়।',
+      en: 'Your brand’s permanent 25-page constitution—covering brand story, 4-stage logo grids, clear-space, misuse guardrails, Pantone/CMYK/HEX codes, bespoke pattern rules, typography, and real packaging mockups.',
+      bn: 'ভবিষ্যতে যেকোনো ডিজাইনার, মার্কেটিং টিম বা প্রিন্টিং ফ্যাক্টরি যেন আপনার ব্র্যান্ডের মান অক্ষুণ্ণ রেখে কাজ করতে পারে, সেজন্য ২৫ পৃষ্ঠার সুবিন্যস্ত ব্র্যান্ড গাইডবুক প্রদান করা হয়।',
     },
     cosmeticsImpact: {
-      en: 'Keeps every future campaign, box, and social post 100% consistent.',
-      bn: 'ভবিষ্যতের যেকোনো প্রোডাক্ট ও মার্কেটিং ম্যাটেরিয়ালে শতভাগ ব্র্যান্ড সামঞ্জস্য বজায় রাখে।',
+      en: '25 comprehensive pages keep every future box, bottle, and campaign 100% luxury-consistent.',
+      bn: '২৫ পৃষ্ঠার পূর্ণাঙ্গ গাইড ভবিষ্যতের যেকোনো প্রোডাক্ট ও মার্কেটিংয়ে শতভাগ ব্র্যান্ড মান বজায় রাখে।',
     },
     deliverables: {
       en: [
-        '20-Page Art-Directed PDF Brand Guideline Book',
-        'Logo Clear-Space Grids & Misuse Rules',
+        '25-Page Art-Directed Visual Brand Book (Print & Digital PDF)',
+        'Logo Clear-Space Grids, Minimum Sizes & Misuse Guardrails',
         'Calibrated Pantone, CMYK, RGB & HEX Color System',
-        'Photography Mood & Layout Composition Rules',
+        'Pattern, Photography Mood & Packaging Layout Rules',
       ],
       bn: [
-        '২০ পৃষ্ঠার পূর্ণাঙ্গ ভিজ্যুয়াল ব্র্যান্ড গাইডলাইন (PDF)',
+        '২৫ পৃষ্ঠার পূর্ণাঙ্গ ভিজ্যুয়াল ব্র্যান্ড গাইডবুক (প্রিন্ট ও ডিজিটাল PDF)',
         'লোগো ক্লিয়ার-স্পেস গ্রিড ও সঠিক ব্যবহারের নিয়ম',
         'Pantone, CMYK, RGB ও HEX কালার কোড সিস্টেম',
-        'প্রোডাক্ট ফটোগ্রাফি ও লেআউট গাইডলাইন',
+        'প্যাটার্ন, ফটোগ্রাফি ও প্যাকেজিং লেআউট গাইডলাইন',
       ],
     },
   },
@@ -644,6 +645,7 @@ export const CORE_DELIVERABLES = [
     id: 'printing-materials-guideline',
     number: { en: '16', bn: '১৬' },
     pillar: 'guidelines',
+    previewImage: 'images/printing-kit.jpg',
     title: { en: 'Printing Materials Guideline', bn: 'Printing Materials Guideline (প্রিন্টিং ও প্যাকেজিং ম্যাটেরিয়াল গাইড)' },
     badge: { en: 'Print Production Spec', bn: 'প্রিন্ট স্পেসিফিকেশন' },
     shortDesc: {
@@ -739,8 +741,8 @@ export const CORE_DELIVERABLES = [
     id: 'revisions',
     number: { en: '19', bn: '১৯' },
     pillar: 'guidelines',
-    title: { en: '3 Rounds of Revision', bn: '3 Rounds of Revision (৩টি রিভিশন রাউন্ড)' },
-    badge: { en: '3 Polish Cycles', bn: '৩ বার পরিমার্জন সুবিধা' },
+    title: { en: '4 Rounds of Revision', bn: '4 Rounds of Revision (৪টি রিভিশন রাউন্ড)' },
+    badge: { en: 'Upgraded · 4 Cycles', bn: 'আপগ্রেড · ৪ বার পরিমার্জন' },
     shortDesc: {
       en: 'Three comprehensive refinement rounds to fine-tune every detail until it feels unmistakably right.',
       bn: 'আপনার পূর্ণ সন্তুষ্টি নিশ্চিত করতে ডিজাইন ও ডিটেইল নিখুঁত করার ৩টি পূর্ণাঙ্গ রিভিশন সুবিধা।',
@@ -797,96 +799,272 @@ export const CORE_DELIVERABLES = [
       ],
     },
   },
-];
 
-export const OPTIONAL_ADDONS = [
+  // =========================================================================
+  // 8 EXCLUSIVE ZED STUDIO BONUS DELIVERABLES INCLUDED IN 45,000 BDT CORE!
+  // =========================================================================
   {
     id: 'industry-analysis',
-    code: 'ADD-01',
-    title: {
-      en: 'Industry & Competitor Deep-Dive Analysis',
-      bn: 'ইন্ডাস্ট্রি ও কম্পিটিটর ডিপ-ডাইভ অ্যানালাইসিস',
-    },
-    category: { en: 'Strategy Upgrade', bn: 'স্ট্র্যাটেজি আপগ্রেড' },
-    priceBDT: 6000,
-    extraWeeks: 0,
-    popular: true,
+    number: { en: '21', bn: '২১' },
+    pillar: 'strategy',
+    isBonus: true,
+    title: { en: 'Industry & Competitor Analysis', bn: 'Industry & Competitor Analysis (ইন্ডাস্ট্রি ও কম্পিটিটর বিশ্লেষণ)' },
+    badge: { en: 'Bonus Included', bn: 'বোনাস অন্তর্ভুক্ত' },
     shortDesc: {
-      en: 'Comprehensive audit of 8–10 local & international beauty competitors, pricing tiers, and visual gaps.',
-      bn: 'দেশি ও বিদেশি ৮–১০টি প্রতিযোগী বিউটি ব্র্যান্ডের প্রাইসিং, প্যাকেজিং ও বাজারের সুযোগ বিশ্লেষণ।',
+      en: 'Audit of local & global beauty competitors, shelf positioning, and untapped market whitespace.',
+      bn: 'দেশি ও বিদেশি প্রতিযোগী বিউটি ব্র্যান্ডের প্যাকেজিং, প্রাইসিং ও বাজারের সুযোগ বিশ্লেষণ।',
     },
-    includedItems: {
+    detailDesc: {
+      en: 'Included directly in our 45,000 BDT Core Suite—we benchmark 8–10 competing cosmetics brands across packaging design, pricing tiers, and brand messaging so your brand launches in an uncontested sweet spot.',
+      bn: 'আমাদের ৪৫,০০০ টাকার মূল প্যাকেজেই সরাসরি অন্তর্ভুক্ত—দেশি ও বিদেশি ৮–১০টি প্রতিযোগী ব্র্যান্ড বিশ্লেষণ করে আপনার ব্র্যান্ডের সেরা অবস্থান নির্ধারণ করা হয়।',
+    },
+    cosmeticsImpact: {
+      en: 'Gives you an unfair competitive edge before spending a single taka on manufacturing.',
+      bn: 'প্রোডাক্ট ম্যানুফ্যাকচারিং শুরুর আগেই বাজারে এগিয়ে থাকার সুস্পষ্ট রোডম্যাপ দেয়।',
+    },
+    deliverables: {
       en: [
-        'Visual & Packaging Audit of 8–10 Competitors',
-        'Pricing Tier & Positioning Benchmark Report',
-        'Market Whitespace Opportunity Map',
+        'Audit of 8–10 Local & Aspirational Beauty Competitors',
+        'Packaging & Price-Tier Comparison Map',
+        'Untapped Market Whitespace Recommendations',
       ],
       bn: [
-        '৮–১০টি প্রতিযোগী ব্র্যান্ডের ভিজ্যুয়াল ও প্যাকেজিং অডিট',
-        'প্রাইসিং ও পজিশনিং বেঞ্চমার্ক রিপোর্ট',
-        'বাজারে এগিয়ে থাকার বিশেষ সুযোগ চিহ্নিতকরণ',
+        '৮–১০টি প্রতিযোগী বিউটি ব্র্যান্ডের পূর্ণাঙ্গ অডিট',
+        'প্যাকেজিং ও প্রাইস-টিয়ার তুলনামূলক ম্যাপ',
+        'বাজারে আলাদা হওয়ার সুনির্দিষ্ট সুপারিশ',
       ],
     },
   },
   {
     id: 'sound-pronunciation',
-    code: 'ADD-02',
-    title: {
-      en: 'Linguistic Sound & Pronunciation Testing',
-      bn: 'সাউন্ড ও উচ্চারণ টেস্টিং (Sound & Pronunciation Testing)',
-    },
-    category: { en: 'Naming Upgrade', bn: 'নেমিং আপগ্রেড' },
-    priceBDT: 4000,
-    extraWeeks: 0,
-    popular: false,
+    number: { en: '22', bn: '২২' },
+    pillar: 'naming',
+    isBonus: true,
+    title: { en: 'Sound & Pronunciation Testing', bn: 'Sound & Pronunciation Testing (সাউন্ড ও উচ্চারণ টেস্টিং)' },
+    badge: { en: 'Bonus Included', bn: 'বোনাস অন্তর্ভুক্ত' },
     shortDesc: {
-      en: 'Phonetic memorability, bilingual Bangla/English pronunciation ease, and word-of-mouth recall testing.',
-      bn: 'বাংলা ও ইংরেজিতে সহজ উচ্চারণ, শ্রুতিমাধুর্য এবং ক্রেতাদের মুখে সহজে ছড়িয়ে পড়ার সক্ষমতা পরীক্ষা।',
+      en: 'Bilingual Bangla/English phonetic clarity, mouthfeel, and word-of-mouth memorability testing.',
+      bn: 'বাংলা ও ইংরেজিতে সহজ উচ্চারণ, শ্রুতিমাধুর্য এবং ক্রেতাদের মুখে সহজে ছড়িয়ে পড়ার পরীক্ষা।',
     },
-    includedItems: {
+    detailDesc: {
+      en: 'If customers hesitate to pronounce a cosmetics brand name, they hesitate to recommend it. We test all shortlisted names for effortless pronunciation across Bangla and English speakers.',
+      bn: 'ব্র্যান্ডের নাম উচ্চারণে কঠিন হলে ক্রেতারা তা সহজে মনে রাখতে পারেন না। আমরা বাংলা ও ইংরেজি উভয় ভাষায় নামের সহজ উচ্চারণ ও শ্রুতিমাধুর্য যাচাই করি।',
+    },
+    cosmeticsImpact: {
+      en: 'Boosts organic word-of-mouth referrals and influencer mentions.',
+      bn: 'ক্রেতাদের মুখে মুখে ব্র্যান্ডের নাম দ্রুত ছড়িয়ে পড়তে সাহায্য করে।',
+    },
+    deliverables: {
       en: [
-        'Phonetic & Listener Recall Testing',
-        'Bangla + English Pronunciation Clarity Check',
-        'Verbal Memorability Scorecard',
+        'Bangla & English Pronunciation Clarity Scorecard',
+        'Syllable Rhythm & Verbal Recall Check',
+        'Voice-Search & Social Mention Friendliness Test',
       ],
       bn: [
-        'শ্রুতিমাধুর্য ও সহজে মনে থাকার পরীক্ষা',
-        'বাংলা ও ইংরেজি উভয় ভাষায় স্পষ্ট উচ্চারণ যাচাই',
-        'ভার্বাল রিকল স্কোরকার্ড রিপোর্ট',
+        'বাংলা ও ইংরেজি উচ্চারণ স্পষ্টতা স্কোরকার্ড',
+        'শব্দের ছন্দ ও মনে থাকার সক্ষমতা যাচাই',
+        'ভয়েস-সার্চ ও সোশ্যাল মেনশন ফ্রেন্ডলি টেস্ট',
       ],
     },
   },
   {
     id: 'social-cover-kit',
-    code: 'ADD-03',
-    title: {
-      en: 'Social Media Cover & Launch Visual Kit',
-      bn: 'সোশ্যাল মিডিয়া কভার ও লঞ্চ ভিজ্যুয়াল কিট',
-    },
-    category: { en: 'Digital Launch', bn: 'ডিজিটাল লঞ্চ' },
-    priceBDT: 8500,
-    extraWeeks: 1,
-    popular: true,
+    number: { en: '23', bn: '২৩' },
+    pillar: 'visual',
+    isBonus: true,
+    title: { en: 'Social Media Cover & Profile Kit', bn: 'Social Media Cover & Profile Kit (সোশ্যাল কভার ও প্রোফাইল কিট)' },
+    badge: { en: 'Bonus Included', bn: 'বোনাস অন্তর্ভুক্ত' },
     shortDesc: {
-      en: 'Facebook/LinkedIn Cover Photos, IG Highlights, profile seals, and 9 editable launch post templates.',
-      bn: 'ফেসবুক/লিংকডইন কভার ফটো, ইনস্টাগ্রাম হাইলাইট আইকন এবং ৯টি প্রিমিয়াম লঞ্চ পোস্ট টেমপ্লেট।',
+      en: 'Launch-ready Facebook & LinkedIn cover banners, optimized profile avatars, and IG highlight covers.',
+      bn: 'ফেসবুক ও লিংকডইন কভার ব্যানার, অপ্টিমাইজড প্রোফাইল আইকন এবং ইনস্টাগ্রাম হাইলাইট কভার।',
     },
-    includedItems: {
+    detailDesc: {
+      en: 'Launch your digital presence on Day 1 looking like an established international beauty house—complete with pixel-perfect cover banners, circular profile seals, and matching Instagram highlight icons.',
+      bn: 'প্রথম দিন থেকেই আপনার ফেসবুক ও ইনস্টাগ্রাম পেজকে আন্তর্জাতিক বিউটি ব্র্যান্ডের মতো সাজাতে পূর্ণাঙ্গ কভার, প্রোফাইল ফ্রেম ও হাইলাইট আইকন দেওয়া হয়।',
+    },
+    cosmeticsImpact: {
+      en: 'Builds immediate buyer trust the moment someone visits your Facebook or Instagram page.',
+      bn: 'পেজে ভিজিট করা মাত্রই ক্রেতার মনে প্রিমিয়াম আস্থা তৈরি করে।',
+    },
+    deliverables: {
       en: [
-        '2 Campaign Cover Photos (Facebook & LinkedIn)',
-        '6 Instagram Highlight Covers + Optimized Profile Seal',
-        '9 Launch Grid Post & Story Templates (Editable)',
+        'Facebook Page & LinkedIn Brand Cover Banners',
+        'Optimized Profile Picture Seals (Dark & Light Modes)',
+        '6 Custom Instagram Story Highlight Cover Icons',
       ],
       bn: [
-        '২টি প্রিমিয়াম ক্যাম্পেইন কভার ফটো (ফেসবুক ও লিংকডইন)',
-        '৬টি ইনস্টাগ্রাম হাইলাইট কভার ও প্রোফাইল ফ্রেম',
-        '৯টি এডিটেবল লঞ্চ পোস্ট ও স্টোরি ডিজাইন টেমপ্লেট',
+        'ফেসবুক পেজ ও লিংকডইন ব্র্যান্ড কভার ব্যানার',
+        'অপ্টিমাইজড প্রোফাইল পিকচার সিল (ডার্ক ও লাইট)',
+        '৬টি কাস্টম ইনস্টাগ্রাম হাইলাইট কভার আইকন',
       ],
     },
   },
   {
+    id: 'color-shade-architecture',
+    number: { en: '24', bn: '২৪' },
+    pillar: 'visual',
+    isBonus: true,
+    visualId: 'visual-moodboard',
+    title: { en: 'Cosmetic Color & Shade Architecture', bn: 'Cosmetic Color & Shade Architecture (কসমেটিক কালার ও শেড সিস্টেম)' },
+    badge: { en: 'Bonus Included', bn: 'বোনাস অন্তর্ভুক্ত' },
+    shortDesc: {
+      en: 'Dedicated primary, neutral, metallic, and SKU differentiation color palette in Pantone, CMYK & HEX.',
+      bn: 'প্রাইমারি, নিউট্রাল, মেটালিক এবং আলাদা আলাদা প্রোডাক্টের জন্য Pantone, CMYK ও HEX কালার সিস্টেম।',
+    },
+    detailDesc: {
+      en: 'Beyond basic hex codes, we engineer a cosmetics color hierarchy—separating core house colors from SKU accent shades so serums, creams, and cleansers look cohesive yet distinct.',
+      bn: 'সিরাম, ক্রিম ও ক্লিনজারের আলাদা শেড বজায় রেখে পুরো ব্র্যান্ডের একীভূত Pantone, CMYK ও HEX কালার সিস্টেম তৈরি করা হয়।',
+    },
+    cosmeticsImpact: {
+      en: 'Prevents color mismatch between digital ads and physical printed cartons.',
+      bn: 'অনলাইন বিজ্ঞাপন ও প্রিন্টেড বক্সের রঙের অমিল পুরোপুরি দূর করে।',
+    },
+    deliverables: {
+      en: [
+        'Primary, Neutral & Foil Accent Palette',
+        'Calibrated Pantone Coated/Uncoated + CMYK + HEX Codes',
+        'Multi-SKU Color Coding Rules',
+      ],
+      bn: [
+        'প্রাইমারি, নিউট্রাল ও ফয়েল অ্যাকসেন্ট প্যালেট',
+        'Pantone, CMYK, RGB ও HEX কালার ফর্মুলা',
+        'একাধিক প্রোডাক্টের কালার কোডিং গাইড',
+      ],
+    },
+  },
+  {
+    id: 'brand-pattern-system',
+    number: { en: '25', bn: '২৫' },
+    pillar: 'visual',
+    isBonus: true,
+    visualId: 'responsive-logo-system',
+    title: { en: 'Brand Pattern & Monogram Texture', bn: 'Brand Pattern & Monogram Texture (ব্র্যান্ড প্যাটার্ন ও মনোগ্রাম)' },
+    badge: { en: 'Bonus Included', bn: 'বোনাস অন্তর্ভুক্ত' },
+    shortDesc: {
+      en: 'Bespoke seamless monogram/botanical pattern for inner boxes, tissue wraps, shopping bags, and stories.',
+      bn: 'বক্সের ভেতর, টিস্যু পেপার, শপিং ব্যাগ ও সোশ্যাল ব্যাকগ্রাউন্ডের জন্য কাস্টম মনোগ্রাম প্যাটার্ন।',
+    },
+    detailDesc: {
+      en: 'Luxury beauty houses are recognized even before you read their logo thanks to their signature pattern. We design a seamless vector pattern derived from your brand crest.',
+      bn: 'লোগো না পড়েও যেন আপনার ব্র্যান্ড চেনা যায়, সেজন্য লোগোর জ্যামিতি থেকে তৈরি কাস্টম সিমলেস ভেক্টর প্যাটার্ন তৈরি করে দেওয়া হয়।',
+    },
+    cosmeticsImpact: {
+      en: 'Instantly elevates unboxing tissue paper, bag interiors, and campaign backdrops.',
+      bn: 'আনবক্সিং টিস্যু পেপার ও বক্সের ভেতরের অংশকে দারুণ অভিজাত করে তোলে।',
+    },
+    deliverables: {
+      en: [
+        'Seamless Repeating Vector Monogram / Botanical Pattern',
+        'Light, Dark & Subtle Watermark Pattern Exports',
+        'Ready-to-Print Tile for Tissue Paper & Box Interiors',
+      ],
+      bn: [
+        'সিমলেস রিপিটিং ভেক্টর মনোগ্রাম/বোটানিক্যাল প্যাটার্ন',
+        'লাইট, ডার্ক ও ওয়াটারমার্ক ফাইল এক্সপোর্ট',
+        'টিস্যু পেপার ও বক্সের ভেতরের প্রিন্ট-রেডি টাইল',
+      ],
+    },
+  },
+  {
+    id: 'hero-3d-mockup',
+    number: { en: '26', bn: '২৬' },
+    pillar: 'visual',
+    isBonus: true,
+    visualId: 'renders-3d',
+    previewImage: 'images/cosmetics-hero.jpg',
+    title: { en: 'Hero Product 3D Packaging Mockup', bn: 'Hero Product 3D Mockup (হিরো প্রোডাক্ট ৩ডি মকআপ)' },
+    badge: { en: 'Bonus Included', bn: 'বোনাস অন্তর্ভুক্ত' },
+    shortDesc: {
+      en: '1 photorealistic studio mockup of your new identity applied onto a hero bottle/jar and rigid box.',
+      bn: 'আপনার নতুন ব্র্যান্ড লোগোসহ ১টি ফটোরিয়ালিস্টিক বোতল/জার ও বক্সের স্টুডিও মকআপ।',
+    },
+    detailDesc: {
+      en: 'See your finished cosmetics brand in real life immediately—we deliver a high-resolution hero packaging mockup ready for investor decks, coming-soon posts, and pre-launch buzz.',
+      bn: 'প্রোডাক্ট প্রিন্ট হওয়ার আগেই প্রি-লঞ্চ টিজার ও প্রেজেন্টেশনে ব্যবহারের জন্য আপনার ব্র্যান্ডের ১টি হাই-রেজোলিউশন হিরো মকআপ দেওয়া হয়।',
+    },
+    cosmeticsImpact: {
+      en: 'Lets you start building pre-launch hype on social media right after handover.',
+      bn: 'হ্যান্ডওভারের পরপরই সোশ্যাল মিডিয়ায় প্রি-লঞ্চ মার্কেটিং শুরু করা যায়।',
+    },
+    deliverables: {
+      en: [
+        '1 High-Resolution Hero Bottle/Jar + Carton Mockup',
+        'Editorial Lighting Composition Ready for Social & Web',
+      ],
+      bn: [
+        '১টি হাই-রেজোলিউশন হিরো বোতল/জার ও বক্স মকআপ',
+        'সোশ্যাল মিডিয়া ও ওয়েবসাইটে ব্যবহারের উপযোগী ফাইল',
+      ],
+    },
+  },
+  {
+    id: 'packaging-inci-structure',
+    number: { en: '27', bn: '২৭' },
+    pillar: 'guidelines',
+    isBonus: true,
+    visualId: 'typography-system',
+    title: { en: 'Packaging Copy & INCI Label Guide', bn: 'Packaging Copy & INCI Guide (প্যাকেজিং কপি ও লেবেল স্ট্রাকচার)' },
+    badge: { en: 'Bonus Included', bn: 'বোনাস অন্তর্ভুক্ত' },
+    shortDesc: {
+      en: 'Front-of-pack claim hierarchy and back-of-pack INCI ingredients, directions, and net-weight layout guide.',
+      bn: 'প্রোডাক্টের সামনের তথ্য ও পেছনের উপাদান তালিকা (INCI), ব্যবহারবিধি ও ওজন সাজানোর পূর্ণাঙ্গ লেআউট।',
+    },
+    detailDesc: {
+      en: 'Cosmetics packaging has strict visual hierarchy requirements. We provide a structured label layout blueprint covering product name, key actives, directions, warnings, PAO symbol (12M), and volume.',
+      bn: 'কসমেটিকস লেবেলের সামনে মূল উপাদান এবং পেছনে ব্যবহারবিধি, সতর্কতা, PAO সিম্বল (12M) ও ওজন কীভাবে সাজাতে হবে তার সুস্পষ্ট টেমপ্লেট গাইড।',
+    },
+    cosmeticsImpact: {
+      en: 'Makes your bottles look genuinely clinical, compliant, and export-ready.',
+      bn: 'আপনার প্রোডাক্টকে আন্তর্জাতিক ও এক্সপোর্ট-মানের প্রফেশনাল লুক দেয়।',
+    },
+    deliverables: {
+      en: [
+        'Front-of-Pack Product Name & Claim Hierarchy Template',
+        'Back-of-Pack INCI Ingredients, Usage & PAO Icon Layout',
+      ],
+      bn: [
+        'ফ্রন্ট লেবেল হায়ারার্কি ও ক্লেইম লেআউট টেমপ্লেট',
+        'ব্যাক লেবেল ইনগ্রেডিয়েন্ট (INCI), ব্যবহারবিধি ও PAO আইকন গাইড',
+      ],
+    },
+  },
+  {
+    id: 'thankyou-stationery',
+    number: { en: '28', bn: '২৮' },
+    pillar: 'guidelines',
+    isBonus: true,
+    visualId: 'pr-unboxing-kit',
+    title: { en: 'Thank-You Card & Branded Stationery', bn: 'Thank-You Card & Stationery (থ্যাংক-ইউ কার্ড ও বিজনেস কার্ড)' },
+    badge: { en: 'Bonus Included', bn: 'বোনাস অন্তর্ভুক্ত' },
+    shortDesc: {
+      en: 'Print-ready luxury unboxing thank-you insert card and founder business card matching your new identity.',
+      bn: 'ক্রেতাদের জন্য লাক্সারি আনবক্সিং থ্যাংক-ইউ কার্ড এবং ফাউন্ডারের বিজনেস কার্ডের প্রিন্ট-রেডি ডিজাইন।',
+    },
+    detailDesc: {
+      en: 'Every order shipped in Bangladesh creates a memorable unboxing moment. We design a double-sided customer thank-you card (with QR/review prompt) plus a refined brand business card.',
+      bn: 'প্রতিটি ডেলিভারি বক্সের ভেতরে দেওয়ার জন্য কিউআর কোডসহ ডাবল-সাইডেড থ্যাংক-ইউ কার্ড এবং ব্র্যান্ডের অফিসিয়াল বিজনেস কার্ড ডিজাইন করে দেওয়া হয়।',
+    },
+    cosmeticsImpact: {
+      en: 'Encourages repeat orders, Instagram unboxing stories, and customer reviews.',
+      bn: 'ক্রেতাদের আনবক্সিং রিভিউ ও রিপিট অর্ডার বাড়াতে সরাসরি কাজ করে।',
+    },
+    deliverables: {
+      en: [
+        'Double-Sided Luxury Customer Thank-You Insert Card (Print-Ready)',
+        'Official Brand Founder Business Card Design (CMYK + Bleed)',
+      ],
+      bn: [
+        'ডাবল-সাইডেড কাস্টমার থ্যাংক-ইউ কার্ড (প্রিন্ট-রেডি)',
+        'অফিসিয়াল ব্র্যান্ড বিজনেস কার্ড ডিজাইন (CMYK + ব্লিডসহ)',
+      ],
+    },
+  },
+];
+
+export const OPTIONAL_ADDONS = [
+  {
     id: 'packaging-3sku',
-    code: 'ADD-04',
+    code: 'ADD-01',
     title: {
       en: 'Primary Packaging & Box Dieline Design (3 Hero SKUs)',
       bn: 'প্রোডাক্ট প্যাকেজিং ও বক্স ডাইলাইন ডিজাইন (৩টি প্রোডাক্ট)',
@@ -914,18 +1092,18 @@ export const OPTIONAL_ADDONS = [
   },
   {
     id: 'renders-3d',
-    code: 'ADD-05',
+    code: 'ADD-02',
     title: {
-      en: '3D Photorealistic Cosmetic Product Renders',
-      bn: '৩ডি ফটোরিয়ালিস্টিক প্রোডাক্ট রেন্ডার ও মকআপ',
+      en: '3D Photorealistic Product Render Pack (3 SKUs)',
+      bn: '৩ডি ফটোরিয়ালিস্টিক প্রোডাক্ট রেন্ডার প্যাক (৩টি প্রোডাক্ট)',
     },
     category: { en: '3D Studio Visuals', bn: '৩ডি ভিজ্যুয়াল' },
     priceBDT: 12000,
     extraWeeks: 1,
-    popular: false,
+    popular: true,
     shortDesc: {
-      en: '4K studio-lit 3D renders of your bottles, jars, and boxes for website & ads before factory printing.',
-      bn: 'ফ্যাক্টরি প্রিন্টিং শেষ হওয়ার আগেই ওয়েবসাইট ও প্রি-অর্ডার বিজ্ঞাপনের জন্য 4K ৩ডি প্রোডাক্ট রেন্ডার।',
+      en: 'Full 4K studio-lit 3D renders of your bottles, jars, and boxes for website & ads before factory printing.',
+      bn: 'ফ্যাক্টরি প্রিন্টিং শেষ হওয়ার আগেই ওয়েবসাইট ও প্রি-অর্ডার বিজ্ঞাপনের জন্য 4K ৩ডি প্রোডাক্ট রেন্ডার প্যাক।',
     },
     includedItems: {
       en: [
@@ -942,7 +1120,7 @@ export const OPTIONAL_ADDONS = [
   },
   {
     id: 'pr-unboxing-kit',
-    code: 'ADD-06',
+    code: 'ADD-03',
     title: {
       en: 'Luxury PR & Influencer Unboxing Kit Design',
       bn: 'লাক্সারি পিআর (PR) ও ইনফ্লুয়েন্সার আনবক্সিং কিট ডিজাইন',
@@ -953,24 +1131,24 @@ export const OPTIONAL_ADDONS = [
     popular: false,
     shortDesc: {
       en: 'Rigid magnetic PR box, branded monogram tissue wrap, founder note card, and custom seal sticker.',
-      bn: 'ইনফ্লুয়েন্সার ও ভিআইপি ক্রেতাদের জন্য ম্যাগনেটিক পিআর বক্স, মনোগ্রাম টিস্যু র‍্যাপ ও থ্যাংক-ইউ কার্ড।',
+      bn: 'ইনফ্লুয়েন্সার ও ভিআইপি ক্রেতাদের জন্য ম্যাগনেটিক পিআর বক্স, মনোগ্রাম টিস্যু র‍্যাপ ও সিল স্টিকার।',
     },
     includedItems: {
       en: [
         'Rigid Magnetic PR Mailer Box Design',
         'Custom Monogram Tissue Paper + Tamper Seal Sticker',
-        'Double-Sided Founder Note & Skincare Ritual Card',
+        'Influencer Campaign Card & Shade Swatch Insert',
       ],
       bn: [
         'রিজিড ম্যাগনেটিক পিআর বক্স ডিজাইন',
         'মনোগ্রাম টিস্যু পেপার প্যাটার্ন ও সিল স্টিকার',
-        'ফাউন্ডার থ্যাংক-ইউ নোট ও স্কিনকেয়ার রুটিন কার্ড',
+        'ইনফ্লুয়েন্সার ক্যাম্পেইন ও শেড সোয়াচ কার্ড',
       ],
     },
   },
   {
     id: 'motion-reel-pack',
-    code: 'ADD-07',
+    code: 'ADD-04',
     title: {
       en: 'Animated Logo Reveal & Launch Reel Pack',
       bn: 'অ্যানিমেটেড লোগো রিভিল ও লঞ্চ রিলস প্যাক',
@@ -997,8 +1175,36 @@ export const OPTIONAL_ADDONS = [
     },
   },
   {
+    id: 'social-launch-templates',
+    code: 'ADD-05',
+    title: {
+      en: 'Social Media Launch Campaign Pack (15 Templates)',
+      bn: 'সোশ্যাল মিডিয়া লঞ্চ ক্যাম্পেইন প্যাক (১৫টি টেমপ্লেট)',
+    },
+    category: { en: 'Digital Launch', bn: 'ডিজিটাল লঞ্চ' },
+    priceBDT: 8500,
+    extraWeeks: 1,
+    popular: false,
+    shortDesc: {
+      en: '15 editable Instagram/Facebook feed posts, carousel frames, and story templates for launch month.',
+      bn: 'লঞ্চ মাসের জন্য ১৫টি এডিটেবল ইনস্টাগ্রাম/ফেসবুক পোস্ট, ক্যারোসেল ও স্টোরি টেমপ্লেট।',
+    },
+    includedItems: {
+      en: [
+        '9 Cohesive Launch Grid & Carousel Templates',
+        '6 Vertical Story & Offer Frames (Canva / Figma / PSD)',
+        'Launch-Week Content Layout Guide',
+      ],
+      bn: [
+        '৯টি লঞ্চ গ্রিড ও ক্যারোসেল ডিজাইন টেমপ্লেট',
+        '৬টি ভার্টিক্যাল স্টোরি ও অফার ফ্রেম',
+        'লঞ্চ-উইক কন্টেন্ট লেআউট গাইড',
+      ],
+    },
+  },
+  {
     id: 'ecommerce-storefront',
-    code: 'ADD-08',
+    code: 'ADD-06',
     title: {
       en: 'Cosmetics E-Commerce Website / Online Store',
       bn: 'কসমেটিকস ই-কমার্স ওয়েবসাইট / অনলাইন স্টোর',
