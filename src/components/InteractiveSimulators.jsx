@@ -233,10 +233,10 @@ export default function ExperienceShowcaseSection({ lang, copy }) {
   return (
     <section
       id="visual-studio"
-      className="py-20 sm:py-28 bg-[#09090C] text-white relative overflow-hidden zed-grid-bg no-print"
+      className="py-16 sm:py-24 bg-[#182317] text-white relative overflow-hidden zed-grid-bg no-print"
     >
       {/* Ambient Luxury Lighting */}
-      <div className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 w-[680px] h-[340px] rounded-full bg-[#FFC800]/8 blur-[140px]" />
+      <div className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 w-[680px] h-[340px] rounded-full bg-[#C8D8A8]/10 blur-[140px]" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative space-y-12 sm:space-y-16">
         {/* ===============================================================

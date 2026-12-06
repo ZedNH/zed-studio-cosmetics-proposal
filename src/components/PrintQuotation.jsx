@@ -1,9 +1,6 @@
 import React from 'react';
 import {
-  AGENCY_INFO,
   PILLARS,
-  CORE_DELIVERABLES,
-  OPTIONAL_ADDONS,
   formatBDT,
   toBnDigits,
 } from '../data/proposalData';
@@ -16,20 +13,14 @@ const TXT = {
     date: 'Date',
     preparedFor: 'Prepared For',
     project: 'Project',
-    projectName: 'Cosmetics Brand Launching',
     validity: 'Valid For',
     validityVal: '30 days',
     delivery: 'Delivery',
     intro:
       'Thank you for considering ZED Studio. This quotation covers a complete brand strategy, naming, responsive visual identity and print production package to launch your cosmetics brand with a premium market presence.',
     scope: 'Scope of Work — Core Package',
-    included: 'Included',
-    addons: 'Selected Optional Services',
-    addonsAvail: 'Optional Services Available on Request',
     invest: 'Investment Summary',
-    item: 'Item',
-    amount: 'Amount',
-    core: 'Cosmetics Brand Launching — Core Package (20 deliverables)',
+    core: 'Cosmetics Brand Launching — Core Package ({n} deliverables)',
     total: 'TOTAL QUOTATION',
     payment: 'Payment Schedule',
     kickoff: 'At Kickoff (50%)',
@@ -37,19 +28,19 @@ const TXT = {
     handover: 'On Final Handover (20%)',
     terms: 'Terms & Inclusions',
     termsList: [
-      'Delivery time: {w} weeks from kickoff and receipt of the first payment.',
-      '5 strategy sessions and 3 rounds of revision are included in the core package.',
-      'A dedicated support manager is assigned for the whole project.',
-      'Master brand files are backed up and supported for 1 year after handover.',
-      'All amounts are in Bangladeshi Taka (BDT). This quotation is valid for 30 days.',
+      'Delivery time: {w} weeks from kickoff and first payment.',
+      '{s} strategy sessions and {r} rounds of revision included.',
+      'Dedicated support manager assigned throughout the project.',
+      'Master files backed up & supported for {f} year(s) post-handover.',
+      'All amounts in BDT. Valid for 30 days from date of issue.',
     ],
-    accept: 'Acceptance',
     clientSign: 'Client Signature & Date',
     zedSign: 'ZED Studio — Authorized Signature',
     thanks: 'Thank you — we look forward to building your brand.',
     weeks: 'weeks',
     notes: 'Project Notes',
-    optLine: 'Optional add-ons (packaging design, 3D renders, social kit, e-commerce website and more) are available on request.',
+    optLine:
+      'Optional add-ons (packaging design, 3D renders, social kit, e-commerce website and more) are available on request.',
   },
   bn: {
     quotation: 'কোটেশন',
@@ -58,20 +49,14 @@ const TXT = {
     date: 'তারিখ',
     preparedFor: 'প্রস্তুত করা হয়েছে',
     project: 'প্রজেক্ট',
-    projectName: 'কসমেটিকস ব্র্যান্ড লঞ্চিং',
     validity: 'মেয়াদ',
     validityVal: '৩০ দিন',
     delivery: 'ডেলিভারি',
     intro:
       'ZED Studio-কে বিবেচনা করার জন্য ধন্যবাদ। এই কোটেশনে আপনার কসমেটিকস ব্র্যান্ডকে প্রিমিয়ামভাবে বাজারে আনার জন্য পূর্ণাঙ্গ ব্র্যান্ড স্ট্র্যাটেজি, নামকরণ, রেসপনসিভ ভিজ্যুয়াল আইডেন্টিটি ও প্রিন্ট প্রোডাকশন প্যাকেজ অন্তর্ভুক্ত।',
     scope: 'কাজের পরিধি — মূল প্যাকেজ',
-    included: 'অন্তর্ভুক্ত',
-    addons: 'নির্বাচিত অতিরিক্ত সার্ভিস',
-    addonsAvail: 'অনুরোধে পাওয়া যাবে এমন অতিরিক্ত সার্ভিস',
     invest: 'বাজেট সারসংক্ষেপ',
-    item: 'বিবরণ',
-    amount: 'পরিমাণ',
-    core: 'কসমেটিকস ব্র্যান্ড লঞ্চিং — মূল প্যাকেজ (২০টি ডেলিভারেবল)',
+    core: 'কসমেটিকস ব্র্যান্ড লঞ্চিং — মূল প্যাকেজ ({n}টি ডেলিভারেবল)',
     total: 'সর্বমোট কোটেশন',
     payment: 'পেমেন্ট শিডিউল',
     kickoff: 'কাজ শুরুতে (৫০%)',
@@ -80,28 +65,38 @@ const TXT = {
     terms: 'শর্তাবলি ও অন্তর্ভুক্তি',
     termsList: [
       'ডেলিভারি সময়: কাজ শুরু ও প্রথম পেমেন্ট প্রাপ্তির পর {w} সপ্তাহ।',
-      'মূল প্যাকেজে ৫টি স্ট্র্যাটেজি সেশন ও ৩টি রিভিশন রাউন্ড অন্তর্ভুক্ত।',
+      'মূল প্যাকেজে {s}টি স্ট্র্যাটেজি সেশন ও {r}টি রিভিশন রাউন্ড অন্তর্ভুক্ত।',
       'পুরো প্রজেক্টের জন্য একজন ডেডিকেটেড সাপোর্ট ম্যানেজার থাকবেন।',
-      'হস্তান্তরের পর ১ বছর মাস্টার ব্র্যান্ড ফাইল ব্যাকআপ ও সাপোর্ট দেওয়া হবে।',
+      'হস্তান্তরের পর {f} বছর মাস্টার ব্র্যান্ড ফাইল ব্যাকআপ ও সাপোর্ট দেওয়া হবে।',
       'সব পরিমাণ বাংলাদেশি টাকায়। কোটেশনের মেয়াদ ৩০ দিন।',
     ],
-    accept: 'অনুমোদন',
     clientSign: 'ক্লায়েন্টের স্বাক্ষর ও তারিখ',
     zedSign: 'ZED Studio — অনুমোদিত স্বাক্ষর',
     thanks: 'ধন্যবাদ — আপনার ব্র্যান্ড গড়ে তুলতে আমরা প্রস্তুত।',
     weeks: 'সপ্তাহ',
     notes: 'প্রজেক্ট নোট',
-    optLine: 'অতিরিক্ত সার্ভিস (প্যাকেজিং ডিজাইন, ৩ডি রেন্ডার, সোশ্যাল কিট, ই-কমার্স ওয়েবসাইট ইত্যাদি) অনুরোধে পাওয়া যাবে।',
+    optLine:
+      'অতিরিক্ত সার্ভিস (প্যাকেজিং ডিজাইন, ৩ডি রেন্ডার, সোশ্যাল কিট, ই-কমার্স ওয়েবসাইট ইত্যাদি) অনুরোধে পাওয়া যাবে।',
   },
 };
 
-export default function PrintQuotation({ lang, selectedAddons, clientName, brandNote }) {
+export default function PrintQuotation({
+  lang,
+  config,
+  selectedAddons,
+  clientName,
+  brandNote,
+}) {
   const t = TXT[lang];
   const num = (n) => (lang === 'bn' ? toBnDigits(n) : String(n));
-  const chosen = OPTIONAL_ADDONS.filter((a) => selectedAddons.includes(a.id));
-  const total = AGENCY_INFO.basePriceBDT + chosen.reduce((s, a) => s + a.priceBDT, 0);
-  const extra = chosen.reduce((s, a) => s + a.extraWeeks, 0);
-  const weeks = AGENCY_INFO.deliveryWeeks + Math.min(4, Math.ceil(extra * 0.65));
+
+  const enabledCore = config.deliverables.filter((d) => d.enabled);
+  const enabledAddons = config.addons.filter((a) => a.enabled);
+  const chosen = enabledAddons.filter((a) => selectedAddons.includes(a.id));
+
+  const total = config.basePriceBDT + chosen.reduce((s, a) => s + a.priceBDT, 0);
+  const extra = chosen.reduce((s, a) => s + (a.extraWeeks || 0), 0);
+  const weeks = config.deliveryWeeks + Math.min(4, Math.ceil(extra * 0.65));
 
   const now = new Date();
   const dateStr = now.toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', {
@@ -115,6 +110,7 @@ export default function PrintQuotation({ lang, selectedAddons, clientName, brand
   const refNo = `ZED-Q-${stamp}`;
   const pct = (r) => formatBDT(Math.round(total * r), lang);
 
+  const displayClient = clientName?.trim() || config.clientName?.trim() || '______________________';
   const pillars = PILLARS.filter((p) => p.id !== 'all');
 
   return (
@@ -144,11 +140,11 @@ export default function PrintQuotation({ lang, selectedAddons, clientName, brand
       <div className="pq-meta">
         <div>
           <div className="pq-label">{t.preparedFor}</div>
-          <div className="pq-value">{clientName?.trim() || '______________________'}</div>
+          <div className="pq-value">{displayClient}</div>
         </div>
         <div>
           <div className="pq-label">{t.project}</div>
-          <div className="pq-value">{t.projectName}</div>
+          <div className="pq-value">{config.projectTitle[lang]}</div>
         </div>
         <div>
           <div className="pq-label">{t.delivery}</div>
@@ -173,7 +169,8 @@ export default function PrintQuotation({ lang, selectedAddons, clientName, brand
       <h2 className="pq-h2">{t.scope}</h2>
       <div className="pq-pillars">
         {pillars.map((p) => {
-          const items = CORE_DELIVERABLES.filter((d) => d.pillar === p.id);
+          const items = enabledCore.filter((d) => d.pillar === p.id);
+          if (items.length === 0) return null;
           return (
             <div key={p.id} className="pq-pillar">
               <div className="pq-pillar-title">{p.label[lang]}</div>
@@ -195,8 +192,8 @@ export default function PrintQuotation({ lang, selectedAddons, clientName, brand
       <table className="pq-table">
         <tbody>
           <tr>
-            <td>{t.core}</td>
-            <td className="r">{formatBDT(AGENCY_INFO.basePriceBDT, lang)}</td>
+            <td>{t.core.replace('{n}', num(enabledCore.length))}</td>
+            <td className="r">{formatBDT(config.basePriceBDT, lang)}</td>
           </tr>
           {chosen.map((a) => (
             <tr key={a.id}>
@@ -232,7 +229,13 @@ export default function PrintQuotation({ lang, selectedAddons, clientName, brand
           <h2 className="pq-h2">{t.terms}</h2>
           <ul className="pq-terms">
             {t.termsList.map((s) => (
-              <li key={s}>{s.replace('{w}', num(weeks))}</li>
+              <li key={s}>
+                {s
+                  .replace('{w}', num(weeks))
+                  .replace('{s}', num(config.strategySessions))
+                  .replace('{r}', num(config.revisionRounds))
+                  .replace('{f}', num(config.fileSupportYears))}
+              </li>
             ))}
           </ul>
         </div>

@@ -159,38 +159,38 @@
   .pq-title { text-align: right; }
   .pq-title-main { font-size: 19pt; font-weight: 800; letter-spacing: 0.12em; }
   .pq-title-meta { font-size: 7.4pt; color: #55555d; margin-top: 1px; }
-  .pq-rule { height: 3px; background: #FFC800; margin: 8px 0 10px; border-radius: 2px; }
+  .pq-rule { height: 3.5px; background: #3E502A; margin: 8px 0 10px; border-radius: 2px; }
   .pq-meta {
     display: grid; grid-template-columns: 1.5fr 1.5fr 0.8fr 0.8fr; gap: 10px;
-    padding: 8px 10px; background: #F6F3EC; border-radius: 6px; margin-bottom: 8px;
+    padding: 8px 10px; background: #F4F2EC; border-radius: 6px; margin-bottom: 8px;
   }
-  .pq-label { font-size: 6.6pt; text-transform: uppercase; letter-spacing: 0.08em; color: #77777f; }
-  .pq-value { font-weight: 700; font-size: 9pt; margin-top: 1px; }
-  .pq-intro { margin: 6px 0; color: #34343b; font-size: 8pt; }
-  .pq-note { margin: 3px 0 6px; padding: 4px 8px; border-left: 3px solid #FFC800; background: #FFF9E0; font-size: 7.8pt; }
+  .pq-label { font-size: 6.6pt; text-transform: uppercase; letter-spacing: 0.08em; color: #6B7468; }
+  .pq-value { font-weight: 700; font-size: 9pt; margin-top: 1px; color: #192418; }
+  .pq-intro { margin: 6px 0; color: #343D32; font-size: 8pt; }
+  .pq-note { margin: 3px 0 6px; padding: 4px 8px; border-left: 3px solid #3E502A; background: #EDF2E3; font-size: 7.8pt; }
   .pq-h2 {
     font-size: 10pt; font-weight: 800; margin: 10px 0 6px; padding-bottom: 3px;
-    border-bottom: 1.4px solid #111115;
+    border-bottom: 1.4px solid #192418; color: #192418;
   }
   .pq-pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
   .pq-pillar { break-inside: avoid; }
   .pq-pillar-title {
     display: inline-block; font-size: 7.4pt; font-weight: 700;
-    background: #111115; color: #FFC800; padding: 2px 8px; border-radius: 10px; margin-bottom: 4px;
+    background: #192418; color: #D5E1BD; padding: 2px 8px; border-radius: 10px; margin-bottom: 4px;
   }
   .pq-list { list-style: none; margin: 0; padding: 0; }
   .pq-list li { display: flex; align-items: center; gap: 6px; padding: 2.5px 0; border-bottom: 0.5px solid #E4E0D6; font-weight: 600; font-size: 8pt; }
   .pq-item-num {
-    flex: none; width: 17px; height: 15px; border-radius: 4px; background: #FFC800;
+    flex: none; width: 17px; height: 15px; border-radius: 4px; background: #D5E1BD; color: #192418;
     font-size: 6.8pt; font-weight: 800; display: flex; align-items: center; justify-content: center;
   }
   .pq-table { width: 100%; border-collapse: collapse; }
   .pq-table td { padding: 4px 6px; border-bottom: 0.5px solid #E4E0D6; }
   .pq-table .r { text-align: right; white-space: nowrap; font-weight: 700; }
-  .pq-opt { margin-top: 5px; font-size: 7.6pt; color: #6b6b73; font-style: italic; }
+  .pq-opt { margin-top: 5px; font-size: 7.6pt; color: #667063; font-style: italic; }
   .pq-total {
     display: flex; justify-content: space-between; align-items: center; margin-top: 7px;
-    padding: 8px 12px; background: #111115; color: #FFC800; border-radius: 7px;
+    padding: 8px 12px; background: #192418; color: #D5E1BD; border-radius: 7px;
     font-weight: 800; font-size: 11.5pt; letter-spacing: 0.04em;
   }
   .pq-two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }

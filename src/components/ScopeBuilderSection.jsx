@@ -1,28 +1,25 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Check,
   Sparkles,
+  Check,
   Copy,
   Printer,
   Send,
-  ShieldCheck,
+  ShoppingCart,
+  Puzzle,
+  ArrowRight,
+  X,
   Clock,
-  ChevronDown,
-  Layers,
-  ArrowDown,
+  ShieldCheck,
+  CheckCircle2,
 } from 'lucide-react';
 import ItemVisual from './ItemVisuals';
-import {
-  AGENCY_INFO,
-  OPTIONAL_ADDONS,
-  PACKAGE_PRESETS,
-  formatBDT,
-  toBnDigits,
-} from '../data/proposalData';
+import { formatBDT, toBnDigits } from '../data/proposalData';
 
 export default function ScopeBuilderSection({
   lang,
+  config,
   selectedAddons,
   setSelectedAddons,
   clientName,
@@ -30,8 +27,11 @@ export default function ScopeBuilderSection({
   brandNote,
   setBrandNote,
 }) {
-  const [expandedAddon, setExpandedAddon] = useState(null);
+  const [finalizeOpen, setFinalizeOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const enabledCore = config.deliverables.filter((d) => d.enabled);
+  const enabledAddons = config.addons.filter((a) => a.enabled);
 
   const toggleAddon = (id) => {
     setSelectedAddons((prev) =>
@@ -39,22 +39,17 @@ export default function ScopeBuilderSection({
     );
   };
 
-  const activePresetId = PACKAGE_PRESETS.find(
-    (p) =>
-      p.addonIds.length === selectedAddons.length &&
-      p.addonIds.every((id) => selectedAddons.includes(id))
-  )?.id;
-
-  const chosenAddonObjects = OPTIONAL_ADDONS.filter((a) =>
+  const chosenAddonObjects = enabledAddons.filter((a) =>
     selectedAddons.includes(a.id)
   );
-
   const addonsTotalBDT = chosenAddonObjects.reduce((sum, a) => sum + a.priceBDT, 0);
-  const grandTotalBDT = AGENCY_INFO.basePriceBDT + addonsTotalBDT;
+  const grandTotalBDT = config.basePriceBDT + addonsTotalBDT;
 
-  const extraWeeksRaw = chosenAddonObjects.reduce((sum, a) => sum + a.extraWeeks, 0);
+  const extraWeeksRaw = chosenAddonObjects.reduce((sum, a) => sum + (a.extraWeeks || 0), 0);
   const estimatedWeeks =
-    AGENCY_INFO.deliveryWeeks + Math.min(4, Math.ceil(extraWeeksRaw * 0.65));
+    config.deliveryWeeks + Math.min(4, Math.ceil(extraWeeksRaw * 0.65));
+
+  const effectiveClient = clientName.trim() || config.clientName.trim();
 
   const buildSummaryText = () => {
     if (lang === 'bn') {
@@ -63,18 +58,18 @@ export default function ScopeBuilderSection({
           ? chosenAddonObjects
               .map((a) => `  + ${a.title.bn} (${formatBDT(a.priceBDT, 'bn')})`)
               .join('\n')
-          : '  • অতিরিক্ত মডিউল নেই (শুধুমাত্র ৪৫,০০০ টাকার মূল প্যাকেজ)';
+          : `  • অতিরিক্ত সার্ভিস নেই (শুধুমাত্র ${formatBDT(config.basePriceBDT, 'bn')} মূল প্যাকেজ)`;
 
       return [
-        `ZED STUDIO — কসমেটিকস ব্র্যান্ড লঞ্চিং প্রপোজাল ও কোটেশন`,
-        `ক্লায়েন্ট / ব্র্যান্ড: ${clientName.trim() || 'নতুন কসমেটিকস ব্র্যান্ড'}`,
+        `ZED STUDIO — ${config.projectTitle.bn} প্রপোজাল ও কোটেশন`,
+        `ক্লায়েন্ট / ব্র্যান্ড: ${effectiveClient || 'নতুন কসমেটিকস ব্র্যান্ড'}`,
         `--------------------------------------------`,
-        `✓ মূল কসমেটিকস ব্র্যান্ড লঞ্চিং প্যাকেজ (২০টি ডেলিভারেবল): ৪৫,০০০ টাকা`,
+        `✓ মূল প্যাকেজ (${toBnDigits(enabledCore.length)}টি ডেলিভারেবল): ${formatBDT(config.basePriceBDT, 'bn')}`,
         `নির্বাচিত অতিরিক্ত সার্ভিসসমূহ:`,
         addonLines,
         `--------------------------------------------`,
         `মোট বাজেট: ${formatBDT(grandTotalBDT, 'bn')}`,
-        `সম্ভাব্য ডেলিভারি সময়: ${toBnDigits(estimatedWeeks)} সপ্তাহ`,
+        `সম্ভাব্য ডেলিভারি সময়: ${toBnDigits(estimatedWeeks)} সপ্তাহ`,
         brandNote.trim() ? `নোট: ${brandNote.trim()}` : '',
       ]
         .filter(Boolean)
@@ -86,18 +81,18 @@ export default function ScopeBuilderSection({
         ? chosenAddonObjects
             .map((a) => `  + ${a.title.en} (${formatBDT(a.priceBDT, 'en')})`)
             .join('\n')
-        : '  • None selected (Core 45,000 BDT Package only)';
+        : `  • None selected (Core ${formatBDT(config.basePriceBDT, 'en')} Package only)`;
 
     return [
-      `ZED STUDIO — COSMETICS BRAND LAUNCHING QUOTATION`,
-      `Client / Brand: ${clientName.trim() || 'Prospective Cosmetics Partner'}`,
+      `ZED STUDIO — ${config.projectTitle.en.toUpperCase()} QUOTATION`,
+      `Client / Brand: ${effectiveClient || 'Prospective Cosmetics Partner'}`,
       `--------------------------------------------`,
-      `✓ Core Cosmetics Brand Launching Package (20 Deliverables): 45,000 BDT`,
-      `Selected Optional Upgrades:`,
+      `✓ Core Package (${enabledCore.length} Deliverables): ${formatBDT(config.basePriceBDT, 'en')}`,
+      `Selected Add-on Packages:`,
       addonLines,
       `--------------------------------------------`,
       `TOTAL INVESTMENT: ${formatBDT(grandTotalBDT, 'en')}`,
-      `ESTIMATED TIMELINE: ${estimatedWeeks} Weeks`,
+      `ESTIMATED DELIVERY: ${estimatedWeeks} Weeks`,
       brandNote.trim() ? `Notes: ${brandNote.trim()}` : '',
     ]
       .filter(Boolean)
@@ -112,295 +107,255 @@ export default function ScopeBuilderSection({
 
   const handleEmailApprove = () => {
     const subject = encodeURIComponent(
-      `Quotation Selection: Cosmetics Brand Launching — ${clientName.trim() || 'New Brand'} × ZED Studio`
+      `Proposal Confirmation: ${config.projectTitle.en} — ${effectiveClient || 'New Brand'} × ZED Studio`
     );
     const body = encodeURIComponent(buildSummaryText());
     window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
   };
 
   return (
-    <section
-      id="pricing"
-      className="py-20 sm:py-28 bg-[#F7F4EF] text-[#121216] relative zed-light-grid-bg no-print"
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="max-w-3xl mb-10 sm:mb-14">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#111115] text-[#FFC800] text-xs font-mono-code uppercase tracking-wider mb-4">
-            <Sparkles className="w-3.5 h-3.5 shrink-0" />
-            <span>
-              {lang === 'bn'
-                ? 'প্যাকেজ অপশন ও কাস্টম কোটেশন'
-                : 'Packages & Custom Quotation Builder'}
-            </span>
-          </div>
-          <h2 className="font-editorial text-3xl sm:text-5xl lg:text-6xl text-[#111115] leading-[1.1]">
-            {lang === 'bn' ? (
-              <>
-                আমাদের <span className="text-[#9B7210]">৪৫,০০০ টাকার</span> মূল প্যাকেজ—অথবা আপনার প্রয়োজনমতো সাজিয়ে নিন
-              </>
-            ) : (
-              <>
-                Start With Our <span className="italic">45,000 BDT</span> Core Quotation—Or Add Extra Options.
-              </>
-            )}
-          </h2>
-          <p className="text-black/65 text-sm sm:text-lg mt-3 leading-relaxed">
-            {lang === 'bn'
-              ? 'নিচের যেকোনো রেডি প্যাকেজ বেছে নিন অথবা আপনার ব্র্যান্ডের প্রয়োজন অনুযায়ী প্যাকেজিং ডিজাইন, ৩ডি রেন্ডার, সোশ্যাল কিট বা ই-কমার্স ওয়েবসাইট যুক্ত করে বাজেট দেখে নিন।'
-              : 'Choose one of our 3 ready-made packages below, or toggle extra cosmetics options (Packaging Design, 3D Renders, Social Launch Kit, E-Commerce Website) to customize your exact quotation.'}
-          </p>
-        </div>
-
-        {/* 3 Ready-Made Tier Presets */}
-        <div className="grid md:grid-cols-3 gap-4 sm:gap-5 mb-12 sm:mb-16">
-          {PACKAGE_PRESETS.map((preset) => {
-            const presetTotal =
-              AGENCY_INFO.basePriceBDT +
-              OPTIONAL_ADDONS.filter((a) => preset.addonIds.includes(a.id)).reduce(
-                (s, a) => s + a.priceBDT,
-                0
-              );
-            const isCurrent = activePresetId === preset.id;
-
-            return (
-              <motion.div
-                key={preset.id}
-                whileHover={{ y: -3 }}
-                onClick={() => setSelectedAddons(preset.addonIds)}
-                className={`rounded-3xl p-5 sm:p-7 border transition-all cursor-pointer flex flex-col justify-between ${
-                  isCurrent
-                    ? 'bg-[#111115] text-white border-[#111115] shadow-2xl ring-2 ring-[#FFC800]'
-                    : 'bg-white text-[#111115] border-black/12 hover:border-black/35 shadow-sm'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span
-                      className={`text-[11px] font-mono-code px-3 py-1 rounded-full font-semibold ${
-                        preset.highlight
-                          ? 'bg-[#FFC800] text-[#09090C]'
-                          : isCurrent
-                          ? 'bg-white/15 text-white'
-                          : 'bg-black/6 text-black/70'
-                      }`}
-                    >
-                      {preset.badge[lang]}
-                    </span>
-                    {isCurrent && (
-                      <span className="text-xs font-mono-code text-[#FFC800] font-semibold flex items-center gap-1">
-                        <Check className="w-3.5 h-3.5" />
-                        {lang === 'bn' ? 'নির্বাচিত' : 'Selected'}
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="font-editorial text-2xl sm:text-3xl font-semibold">
-                    {preset.name[lang]}
-                  </h3>
-                  <div
-                    className={`text-xs font-mono-code mt-0.5 ${
-                      isCurrent ? 'text-white/60' : 'text-black/50'
-                    }`}
-                  >
-                    {preset.subtitle[lang]}
-                  </div>
-
-                  <div
-                    className={`mt-4 pb-4 border-b ${
-                      isCurrent ? 'border-white/12' : 'border-black/10'
-                    }`}
-                  >
-                    <div
-                      className={`text-2xl sm:text-3xl font-bold font-mono-code ${
-                        isCurrent ? 'text-[#FFC800]' : 'text-[#111115]'
-                      }`}
-                    >
-                      {formatBDT(presetTotal, lang)}
-                    </div>
-                  </div>
-
-                  <p
-                    className={`text-xs sm:text-sm mt-3.5 leading-relaxed ${
-                      isCurrent ? 'text-white/75' : 'text-black/68'
-                    }`}
-                  >
-                    {preset.description[lang]}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  className={`mt-5 w-full py-3 rounded-xl text-xs font-mono-code uppercase tracking-wider font-bold transition cursor-pointer ${
-                    isCurrent
-                      ? 'bg-[#FFC800] text-[#09090C]'
-                      : 'bg-[#F3EFE7] text-[#111115] hover:bg-[#111115] hover:text-white'
-                  }`}
-                >
-                  {isCurrent
-                    ? lang === 'bn'
-                      ? '✓ নির্বাচিত প্যাকেজ'
-                      : '✓ Active Package'
-                    : lang === 'bn'
-                    ? 'এই প্যাকেজটি বেছে নিন'
-                    : 'Choose This Package'}
-                </button>
-              </motion.div>
-            );
-          })}
-        </div>
-
-        {/* Add-On Modules + Live Quotation Summary */}
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          {/* Left 7 Cols: Optional Add-Ons */}
-          <div className="lg:col-span-7 space-y-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
-              <div>
-                <h3 className="text-lg sm:text-xl font-bold text-[#111115] flex items-center gap-2">
-                  <Layers className="w-5 h-5 text-[#111115]" />
-                  <span>
-                    {lang === 'bn'
-                      ? 'অতিরিক্ত অপশনাল সার্ভিসসমূহ (চাইলে যুক্ত করুন)'
-                      : 'Optional Add-On Services (Select Any)'}
-                  </span>
-                </h3>
-                <p className="text-xs text-black/55 mt-0.5">
-                  {lang === 'bn'
-                    ? 'আপনার মূল ৪৫,০০০ টাকার প্যাকেজের সাথে প্রয়োজন অনুযায়ী যেকোনো অপশন যুক্ত বা বাদ দিতে পারেন।'
-                    : 'Customize your proposal by toggling extra services alongside your core 45,000 BDT package.'}
-                </p>
-              </div>
-              {selectedAddons.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedAddons([])}
-                  className="text-xs font-mono-code font-semibold text-black/65 hover:text-black underline cursor-pointer"
-                >
-                  {lang === 'bn' ? 'রিসেট করুন (৪৫,০০০ টাকা)' : 'Reset to Core (45,000 BDT)'}
-                </button>
-              )}
+    <section id="addons" className="py-12 sm:py-16 bg-[#F4F2EC] text-[#1A2418] no-print">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        {/* ===============================================================
+            1. CORE PACKAGE (BASE) INCLUDED SUMMARY RIBBON (MATCHES IMAGE 2)
+        =============================================================== */}
+        <div className="rounded-2xl bg-white border border-[#E5E2D9] shadow-xs p-5 sm:p-7 grid lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-lg font-bold text-[#1A2418]">
+                {lang === 'bn' ? 'মূল প্যাকেজ' : 'Core Package'}
+              </h3>
+              <span className="text-xs text-[#6B7468]">
+                {lang === 'bn' ? '(বেস)' : '(Base)'}
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#3E502A] text-white text-[11px] font-semibold">
+                {lang === 'bn' ? 'অন্তর্ভুক্ত' : 'Included'}
+              </span>
             </div>
+            <p className="text-xs text-[#636C60] mt-2 leading-relaxed">
+              {lang === 'bn'
+                ? `ব্র্যান্ড লঞ্চিংয়ের মূল প্যাকেজ (${toBnDigits(enabledCore.length)}টি ডেলিভারেবল · ${formatBDT(config.basePriceBDT, 'bn')})`
+                : `The essential brand launch package (${enabledCore.length} deliverables · ${formatBDT(config.basePriceBDT, 'en')})`}
+            </p>
+          </div>
 
-            {OPTIONAL_ADDONS.map((addon) => {
+          <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-2">
+            {enabledCore.map((item) => (
+              <div key={item.id} className="flex items-start gap-2 text-xs text-[#2B3528]">
+                <Check className="w-3.5 h-3.5 text-[#3E502A] shrink-0 mt-0.5 stroke-[2.5]" />
+                <span className="leading-snug">{item.title[lang].split(' (')[0]}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ===============================================================
+            2. ADD-ON PACKAGES 3-COLUMN VISUAL GRID (MATCHES IMAGE 2)
+        =============================================================== */}
+        <div>
+          <div className="flex items-start gap-3 mb-6">
+            <div className="w-10 h-10 rounded-xl bg-[#E9EFE0] border border-[#D4E0C1] flex items-center justify-center text-[#3E502A] shrink-0 mt-0.5">
+              <Puzzle className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#1A2418] tracking-tight">
+                {lang === 'bn' ? 'অতিরিক্ত অ্যাড-অন প্যাকেজসমূহ' : 'Add-on Packages'}
+              </h2>
+              <p className="text-xs sm:text-sm text-[#60695D] mt-1">
+                {lang === 'bn'
+                  ? 'আপনার ব্র্যান্ড লঞ্চকে আরও সমৃদ্ধ করতে প্রয়োজনীয় অতিরিক্ত সার্ভিস সিলেক্ট করে প্রপোজালে যুক্ত করুন।'
+                  : 'Extend your brand launch with optional, high-impact services. Select what you need and add to your proposal.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {enabledAddons.map((addon) => {
               const isSelected = selectedAddons.includes(addon.id);
-              const isExpanded = expandedAddon === addon.id;
+              const footerChips = (addon.includedItems?.[lang] || []).slice(0, 3);
 
               return (
-                <div
+                <motion.div
                   key={addon.id}
-                  className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
+                  whileHover={{ y: -3 }}
+                  onClick={() => toggleAddon(addon.id)}
+                  className={`group/visual rounded-2xl bg-white border transition-all duration-200 overflow-hidden flex flex-col justify-between cursor-pointer ${
                     isSelected
-                      ? 'bg-white border-[#111115] ring-2 ring-[#FFC800] shadow-lg'
-                      : 'bg-white border-black/10 hover:border-black/25 shadow-2xs'
+                      ? 'border-[#3E502A] ring-2 ring-[#3E502A]/25 shadow-lg'
+                      : 'border-[#E5E2D9] hover:border-[#BFC9B0] shadow-xs hover:shadow-md'
                   }`}
                 >
-                  <div
-                    onClick={() => toggleAddon(addon.id)}
-                    className="group/visual relative cursor-pointer"
-                  >
-                    <ItemVisual id={addon.id} className="h-36 sm:h-40 w-full" />
-                    {isSelected && (
-                      <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#FFC800] text-[#09090C] text-[10px] font-mono-code font-bold">
-                        ✓ {lang === 'bn' ? 'যুক্ত হয়েছে' : 'ADDED'}
-                      </span>
-                    )}
-                  </div>
-                  <div className="p-4 sm:p-5 flex items-start gap-3.5">
-                    <button
-                      type="button"
-                      onClick={() => toggleAddon(addon.id)}
-                      aria-label={`Toggle ${addon.title.en}`}
-                      className={`mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer ${
-                        isSelected
-                          ? 'bg-[#111115] border-[#111115] text-[#FFC800]'
-                          : 'border-black/25 bg-[#F7F4EF] text-transparent hover:border-black'
-                      }`}
-                    >
-                      <Check className="w-4 h-4 stroke-[2.5]" />
-                    </button>
+                  <div>
+                    {/* Dark Animated Visual Header with Checkbox + POPULAR Pill */}
+                    <div className="relative p-2.5 pb-0">
+                      <div className="relative rounded-xl overflow-hidden bg-[#131518] h-40">
+                        <ItemVisual id={addon.id} className="w-full h-full" />
 
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#F3EFE7] text-black/75 font-medium">
-                            {addon.category[lang]}
+                        {/* Top-Left Checkbox Square (matches reference!) */}
+                        <div
+                          className={`absolute top-3 left-3 w-5 h-5 rounded-md border flex items-center justify-center transition ${
+                            isSelected
+                              ? 'bg-[#D5E1BD] border-[#D5E1BD] text-[#1A2418]'
+                              : 'bg-black/35 border-white/55 text-transparent'
+                          }`}
+                        >
+                          <Check className="w-3.5 h-3.5 stroke-[3]" />
+                        </div>
+
+                        {/* Selected badge top-right */}
+                        {isSelected && (
+                          <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-[#D5E1BD] text-[#192418] text-[10px] font-mono-code font-bold shadow">
+                            ✓ {lang === 'bn' ? 'যুক্ত' : 'ADDED'}
                           </span>
-                          {addon.popular && (
-                            <span className="text-[10px] font-mono-code uppercase px-2 py-0.5 rounded-full bg-[#FFC800] text-[#09090C] font-bold">
-                              {lang === 'bn' ? 'জনপ্রিয়' : 'Popular'}
-                            </span>
-                          )}
-                        </div>
-                        <div className="font-mono-code font-bold text-sm sm:text-base text-[#111115]">
-                          + {formatBDT(addon.priceBDT, lang)}
-                        </div>
+                        )}
                       </div>
 
-                      <div
-                        onClick={() => toggleAddon(addon.id)}
-                        className="font-semibold text-base sm:text-lg text-[#111115] mt-1 cursor-pointer leading-snug"
-                      >
-                        {addon.title[lang]}
+                      {/* Overlapping POPULAR pill */}
+                      {addon.popular && (
+                        <span className="inline-block -mt-3 ml-2 relative z-10 px-2.5 py-0.5 rounded-full bg-[#FFC800] text-[#141418] text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
+                          {lang === 'bn' ? 'জনপ্রিয়' : 'POPULAR'}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Title, Price & Description */}
+                    <div className="px-4 sm:px-5 pt-3 pb-4">
+                      <div className="flex items-start justify-between gap-2.5">
+                        <h3 className="font-bold text-sm sm:text-[15px] text-[#1A2418] leading-snug">
+                          {addon.title[lang]}
+                        </h3>
+                        <span className="font-mono-code font-bold text-xs sm:text-sm text-[#2F4120] whitespace-nowrap shrink-0">
+                          + {formatBDT(addon.priceBDT, lang)}
+                        </span>
                       </div>
-                      <p className="text-xs sm:text-sm text-black/65 mt-1 leading-relaxed">
+                      <p className="text-xs text-[#646D61] mt-2 leading-relaxed">
                         {addon.shortDesc[lang]}
                       </p>
-
-                      <button
-                        type="button"
-                        onClick={() => setExpandedAddon(isExpanded ? null : addon.id)}
-                        className="mt-2.5 inline-flex items-center gap-1 text-xs font-mono-code font-semibold text-black/60 hover:text-black cursor-pointer"
-                      >
-                        <span>
-                          {isExpanded
-                            ? lang === 'bn'
-                              ? 'সংক্ষিপ্ত করুন'
-                              : 'Hide Details'
-                            : lang === 'bn'
-                            ? 'বিস্তারিত দেখুন'
-                            : 'See What’s Included'}
-                        </span>
-                        <ChevronDown
-                          className={`w-3.5 h-3.5 transition-transform ${
-                            isExpanded ? 'rotate-180' : ''
-                          }`}
-                        />
-                      </button>
-
-                      <AnimatePresence>
-                        {isExpanded && (
-                          <motion.ul
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            className="mt-3 pt-3 border-t border-black/10 space-y-1.5 overflow-hidden"
-                          >
-                            {addon.includedItems[lang].map((line) => (
-                              <li
-                                key={line}
-                                className="flex items-start gap-2 text-xs text-black/80 font-medium"
-                              >
-                                <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
-                                <span>{line}</span>
-                              </li>
-                            ))}
-                          </motion.ul>
-                        )}
-                      </AnimatePresence>
                     </div>
                   </div>
-                </div>
+
+                  {/* Bottom Feature Chips Strip */}
+                  <div className="px-4 sm:px-5 py-3 border-t border-[#F0EDE6] bg-[#FAF9F5] flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#556052]">
+                    {footerChips.map((chip, idx) => (
+                      <span key={idx} className="inline-flex items-center gap-1 truncate max-w-full">
+                        <CheckCircle2 className="w-3 h-3 text-[#4B6035] shrink-0" />
+                        <span className="truncate">{chip.split('(')[0].trim()}</span>
+                      </span>
+                    ))}
+                  </div>
+                </motion.div>
               );
             })}
           </div>
+        </div>
 
-          {/* Right 5 Cols: Official Quotation Summary Card */}
-          <div id="quotation-summary" className="lg:col-span-5 lg:sticky lg:top-24">
-            <div className="rounded-3xl bg-[#0E0E13] text-white p-6 sm:p-8 shadow-2xl border border-black/15">
-              {/* Header */}
-              <div className="flex items-center justify-between pb-5 border-b border-white/10">
+        {/* ===============================================================
+            3. BOTTOM INVESTMENT SUMMARY BAR (MATCHES IMAGE 2 FOOTER BAR)
+        =============================================================== */}
+        <div
+          id="investment-bar"
+          className="rounded-2xl bg-white border border-[#E2DFD6] shadow-md p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
+        >
+          {/* Left: Selected Add-ons Count */}
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-[#F2F5EC] border border-[#DCE5CC] flex items-center justify-center text-[#3E502A] shrink-0">
+              <ShoppingCart className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="font-bold text-sm sm:text-base text-[#1A2418]">
+                {lang === 'bn'
+                  ? `নির্বাচিত অ্যাড-অন (${toBnDigits(selectedAddons.length)})`
+                  : `Selected Add-ons (${selectedAddons.length})`}
+              </div>
+              <div className="text-xs text-[#667063]">
+                {selectedAddons.length > 0
+                  ? lang === 'bn'
+                    ? `${toBnDigits(selectedAddons.length)}টি অতিরিক্ত সার্ভিস যুক্ত হয়েছে · সময়: ${toBnDigits(estimatedWeeks)} সপ্তাহ`
+                    : `${selectedAddons.length} optional service${selectedAddons.length > 1 ? 's' : ''} added · Est. ${estimatedWeeks} Weeks`
+                  : lang === 'bn'
+                  ? 'প্রয়োজন অনুযায়ী যেকোনো অ্যাড-অন যুক্ত করুন'
+                  : 'Add optional packages to customize your proposal'}
+              </div>
+            </div>
+          </div>
+
+          {/* Center: Total Investment */}
+          <div className="md:border-l md:border-[#EAE7DF] md:pl-6 flex flex-wrap items-baseline gap-2.5">
+            <div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#667063]">
+                {lang === 'bn' ? 'মোট বাজেট' : 'Total Investment'}
+              </div>
+              <div className="flex flex-wrap items-baseline gap-2">
+                <motion.span
+                  key={grandTotalBDT}
+                  initial={{ scale: 0.94 }}
+                  animate={{ scale: 1 }}
+                  className="text-2xl sm:text-3xl font-extrabold font-mono-code text-[#2B3E1C]"
+                >
+                  {formatBDT(grandTotalBDT, lang)}
+                </motion.span>
+                <span className="text-xs text-[#6E776B]">
+                  {selectedAddons.length === 0
+                    ? lang === 'bn'
+                      ? '(শুধুমাত্র মূল প্যাকেজ)'
+                      : '(Core Package Only)'
+                    : lang === 'bn'
+                    ? `(মূল + ${toBnDigits(selectedAddons.length)}টি অ্যাড-অন)`
+                    : `(Core + ${selectedAddons.length} Add-on${selectedAddons.length > 1 ? 's' : ''})`}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Sage Pill CTA */}
+          <div className="flex items-center gap-2.5">
+            {selectedAddons.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSelectedAddons([])}
+                className="px-3 py-3 rounded-full border border-[#DFDCD2] text-xs font-semibold text-[#5A6357] hover:text-[#1A2418] cursor-pointer"
+              >
+                {lang === 'bn' ? 'রিসেট' : 'Reset'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setFinalizeOpen(true)}
+              className="flex-1 md:flex-none px-6 py-3.5 rounded-full bg-[#C7D7A9] hover:bg-[#B8CC95] text-[#172312] font-bold text-sm inline-flex items-center justify-center gap-2 transition shadow-xs cursor-pointer whitespace-nowrap"
+            >
+              <span>
+                {lang === 'bn' ? 'প্রপোজাল চূড়ান্ত করুন' : 'Finalize Proposal'}
+              </span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ===============================================================
+          4. FINALIZE & SHARE PROPOSAL MODAL (WHATSAPP / EMAIL / 1-PAGE PDF)
+      =============================================================== */}
+      <AnimatePresence>
+        {finalizeOpen && (
+          <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 no-print">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setFinalizeOpen(false)}
+              className="absolute inset-0 bg-[#111910]/65 backdrop-blur-sm"
+            />
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 12 }}
+              className="relative w-full max-w-lg rounded-3xl bg-white border border-[#E2DFD6] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
+            >
+              {/* Modal Top */}
+              <div className="px-6 py-4 bg-[#192418] text-white flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#FAF8F4] p-1.5 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-[#FAF8F4] p-1.5 flex items-center justify-center">
                     <img
                       src={`${import.meta.env.BASE_URL}zed-logo.png`}
                       alt="ZED Studio"
@@ -408,208 +363,157 @@ export default function ScopeBuilderSection({
                     />
                   </div>
                   <div>
-                    <div className="font-bold text-sm tracking-wide text-white">ZED STUDIO</div>
-                    <div className="text-[11px] font-mono-code text-white/55">
-                      {lang === 'bn' ? 'অফিসিয়াল কোটেশন সামারি' : 'OFFICIAL QUOTATION SUMMARY'}
+                    <div className="font-bold text-sm">ZED Studio · Quotation Summary</div>
+                    <div className="text-[11px] text-[#C8D8A8]">
+                      {lang === 'bn' ? 'আপনার নির্বাচিত প্রপোজাল সামারি' : 'Review, Copy or Download 1-Page PDF'}
                     </div>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-[#FFC800]/15 text-[#FFC800] text-[11px] font-mono-code font-semibold">
-                  {lang === 'bn' ? 'কোটেশন' : 'Quotation'}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setFinalizeOpen(false)}
+                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
-              {/* Line Items */}
-              <div className="py-5 space-y-3 border-b border-white/10">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="text-sm font-semibold text-white">
+              {/* Modal Body */}
+              <div className="p-6 overflow-y-auto space-y-4">
+                {/* Breakdown */}
+                <div className="rounded-2xl bg-[#F6F4EE] border border-[#E5E2D9] p-4 space-y-2.5 text-xs sm:text-sm">
+                  <div className="flex justify-between gap-2 font-semibold text-[#1A2418]">
+                    <span>
                       {lang === 'bn'
-                        ? 'কসমেটিকস ব্র্যান্ড লঞ্চিং (মূল প্যাকেজ)'
-                        : 'Cosmetics Brand Launching (Core)'}
-                    </div>
-                    <div className="text-xs text-white/50 mt-0.5">
-                      {lang === 'bn'
-                        ? '২০টি মূল স্ট্র্যাটেজি, নাম, লোগো ও প্রিন্ট ডেলিভারেবল'
-                        : 'All 20 Core Strategy, Naming, Logo & Print Items'}
-                    </div>
+                        ? `মূল প্যাকেজ (${toBnDigits(enabledCore.length)}টি ডেলিভারেবল)`
+                        : `Core Package (${enabledCore.length} Deliverables)`}
+                    </span>
+                    <span className="font-mono-code">{formatBDT(config.basePriceBDT, lang)}</span>
                   </div>
-                  <div className="font-mono-code text-sm font-semibold text-white shrink-0">
-                    {formatBDT(45000, lang)}
+                  {chosenAddonObjects.map((a) => (
+                    <div key={a.id} className="flex justify-between gap-2 text-[#445040] pt-1.5 border-t border-[#E6E3DA]">
+                      <span>+ {a.title[lang]}</span>
+                      <span className="font-mono-code font-semibold shrink-0">
+                        {formatBDT(a.priceBDT, lang)}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="flex justify-between items-baseline pt-3 border-t border-[#D3CFC2]">
+                    <span className="font-bold text-[#1A2418]">
+                      {lang === 'bn' ? 'সর্বমোট বাজেট' : 'Total Investment'}
+                    </span>
+                    <span className="text-2xl font-extrabold font-mono-code text-[#2D421C]">
+                      {formatBDT(grandTotalBDT, lang)}
+                    </span>
                   </div>
                 </div>
 
-                {chosenAddonObjects.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-start justify-between gap-3 pt-2.5 border-t border-white/8"
-                  >
-                    <div className="text-xs text-white/85">
-                      <span className="text-[#FFC800] mr-1.5">+</span>
-                      {item.title[lang]}
-                    </div>
-                    <div className="font-mono-code text-xs text-[#FFC800] shrink-0">
-                      {formatBDT(item.priceBDT, lang)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Grand Total */}
-              <div className="py-5 border-b border-white/10">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-xs font-mono-code uppercase tracking-wider text-white/60">
-                    {lang === 'bn' ? 'সর্বমোট বাজেট' : 'Total Quotation'}
-                  </span>
-                  <motion.span
-                    key={grandTotalBDT}
-                    initial={{ scale: 0.94, opacity: 0.7 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="text-3xl sm:text-4xl font-bold font-mono-code text-[#FFC800]"
-                  >
-                    {formatBDT(grandTotalBDT, lang)}
-                  </motion.span>
-                </div>
-
-                {/* Payment Milestones */}
-                <div className="grid grid-cols-3 gap-2 mt-4">
+                {/* 50 / 30 / 20 Milestones */}
+                <div className="grid grid-cols-3 gap-2">
                   {[
                     [lang === 'bn' ? '৫০% শুরু' : '50% Kickoff', 0.5],
                     [lang === 'bn' ? '৩০% ডিজাইন' : '30% Midpoint', 0.3],
                     [lang === 'bn' ? '২০% হস্তান্তর' : '20% Handover', 0.2],
-                  ].map(([label, ratio]) => (
+                  ].map(([label, r]) => (
                     <div
                       key={label}
-                      className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-center"
+                      className="p-2.5 rounded-xl bg-[#FAF9F5] border border-[#E5E2D9] text-center"
                     >
-                      <div className="text-[10px] text-white/50">{label}</div>
-                      <div className="text-xs font-mono-code font-bold text-white mt-0.5">
-                        {lang === 'bn'
-                          ? toBnDigits(Math.round(grandTotalBDT * ratio).toLocaleString('en-IN'))
-                          : Math.round(grandTotalBDT * ratio).toLocaleString('en-IN')}
+                      <div className="text-[10px] text-[#667063]">{label}</div>
+                      <div className="text-xs font-mono-code font-bold text-[#1A2418] mt-0.5">
+                        {formatBDT(Math.round(grandTotalBDT * r), lang)}
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-white/65 mt-4 pt-3 border-t border-white/8">
-                  <span className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#FFC800]" />
+                <div className="flex items-center justify-between text-xs text-[#556052] px-1">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[#3E502A]" />
+                    {lang === 'bn'
+                      ? `ডেলিভারি: ${toBnDigits(estimatedWeeks)} সপ্তাহ`
+                      : `Delivery: ${estimatedWeeks} Weeks`}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#3E502A]" />
+                    {lang === 'bn'
+                      ? `${toBnDigits(config.fileSupportYears)} বছর ফাইল সাপোর্ট`
+                      : `${config.fileSupportYears}-Year File Support`}
+                  </span>
+                </div>
+
+                {/* Client Name & Notes */}
+                <div className="space-y-2.5">
+                  <input
+                    type="text"
+                    value={clientName}
+                    onChange={(e) => setClientName(e.target.value)}
+                    placeholder={
+                      lang === 'bn'
+                        ? 'আপনার নাম বা ব্র্যান্ডের নাম (পিডিএফ-এ দেখাবে)'
+                        : 'Your Name or Brand Name (Appears on PDF)'
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD9CF] bg-[#FAF9F6] text-sm focus:outline-none focus:border-[#3E502A]"
+                  />
+                  <input
+                    type="text"
+                    value={brandNote}
+                    onChange={(e) => setBrandNote(e.target.value)}
+                    placeholder={
+                      lang === 'bn'
+                        ? 'অতিরিক্ত নোট (যেমন: স্কিনকেয়ার প্রোডাক্ট লাইন)'
+                        : 'Notes (e.g., Skincare line, target launch month)'
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD9CF] bg-[#FAF9F6] text-sm focus:outline-none focus:border-[#3E502A]"
+                  />
+                </div>
+
+                {/* Action Buttons */}
+                <div className="space-y-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleCopySummary}
+                    className="w-full py-3.5 px-4 rounded-xl bg-[#192418] hover:bg-[#253623] text-white font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+                  >
+                    {copied ? <Check className="w-4 h-4 text-[#C8D8A8]" /> : <Copy className="w-4 h-4" />}
                     <span>
-                      {lang === 'bn'
-                        ? `সময়কাল: ${toBnDigits(estimatedWeeks)} সপ্তাহ`
-                        : `Delivery: ${estimatedWeeks} Weeks`}
-                    </span>
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#FFC800]" />
-                    <span>{lang === 'bn' ? '১ বছর ফাইল সাপোর্ট' : '1-Year File Care'}</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Client Inputs */}
-              <div className="py-4 space-y-2.5">
-                <input
-                  type="text"
-                  value={clientName}
-                  onChange={(e) => setClientName(e.target.value)}
-                  placeholder={
-                    lang === 'bn'
-                      ? 'আপনার নাম বা ব্র্যান্ডের নাম (ঐচ্ছিক)'
-                      : 'Your Name or Brand Name (Optional)'
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#FFC800]"
-                />
-                <input
-                  type="text"
-                  value={brandNote}
-                  onChange={(e) => setBrandNote(e.target.value)}
-                  placeholder={
-                    lang === 'bn'
-                      ? 'প্রজেক্ট নোট (যেমন: স্কিনকেয়ার লাইন)'
-                      : 'Notes (e.g., Skincare launch, target date)'
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#FFC800]"
-                />
-              </div>
-
-              {/* Actions */}
-              <div className="space-y-2.5">
-                <button
-                  type="button"
-                  onClick={handleCopySummary}
-                  className="w-full py-3.5 px-4 rounded-xl bg-[#FFC800] hover:bg-[#ffd53d] text-[#09090C] font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg cursor-pointer"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="w-4 h-4" />
-                      <span>
-                        {lang === 'bn'
+                      {copied
+                        ? lang === 'bn'
                           ? 'কোটেশন সামারি কপি হয়েছে!'
-                          : 'Copied Quotation Summary!'}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4" />
-                      <span>
-                        {lang === 'bn'
-                          ? 'হোয়াটসঅ্যাপ / চ্যাটের জন্য কপি করুন'
-                          : 'Copy Quotation for WhatsApp / Chat'}
-                      </span>
-                    </>
-                  )}
-                </button>
+                          : 'Quotation Summary Copied!'
+                        : lang === 'bn'
+                        ? 'হোয়াটসঅ্যাপ / চ্যাটের জন্য কপি করুন'
+                        : 'Copy Summary for WhatsApp / Chat'}
+                    </span>
+                  </button>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={handleEmailApprove}
-                    className="py-3 px-3 rounded-xl bg-white/8 hover:bg-white/15 border border-white/12 text-xs font-medium text-white flex items-center justify-center gap-1.5 transition cursor-pointer"
-                  >
-                    <Send className="w-3.5 h-3.5 text-[#FFC800]" />
-                    <span>{lang === 'bn' ? 'ইমেইল পাঠান' : 'Send via Email'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="py-3 px-3 rounded-xl bg-white/8 hover:bg-white/15 border border-white/12 text-xs font-medium text-white flex items-center justify-center gap-1.5 transition cursor-pointer"
-                  >
-                    <Printer className="w-3.5 h-3.5 text-[#FFC800]" />
-                    <span>{lang === 'bn' ? 'পিডিএফ / প্রিন্ট' : 'Print / Save PDF'}</span>
-                  </button>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleEmailApprove}
+                      className="py-3 px-3 rounded-xl bg-[#F2F5EC] hover:bg-[#E5ECD9] border border-[#D4DFC1] text-xs font-bold text-[#1A2418] flex items-center justify-center gap-1.5 transition cursor-pointer"
+                    >
+                      <Send className="w-3.5 h-3.5 text-[#3E502A]" />
+                      <span>{lang === 'bn' ? 'ইমেইল পাঠান' : 'Send Email'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFinalizeOpen(false);
+                        setTimeout(() => window.print(), 180);
+                      }}
+                      className="py-3 px-3 rounded-xl bg-[#D5E1BD] hover:bg-[#C6D6A8] text-xs font-bold text-[#172312] flex items-center justify-center gap-1.5 transition cursor-pointer"
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                      <span>{lang === 'bn' ? '১-পেজ পিডিএফ' : 'Download 1-Page PDF'}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
-        </div>
-      </div>
-
-      {/* =================================================================
-          MOBILE STICKY BOTTOM QUOTATION BAR (VISIBLE ON PHONES WHEN ADDONS SELECTED)
-      ================================================================= */}
-      {selectedAddons.length > 0 && (
-        <div className="lg:hidden fixed bottom-3 inset-x-3 z-40 rounded-2xl bg-[#0E0E13]/95 backdrop-blur-xl border border-[#FFC800]/40 px-4 py-3 shadow-2xl flex items-center justify-between gap-3 no-print">
-          <div>
-            <div className="text-[10px] font-mono-code text-white/55">
-              {lang === 'bn'
-                ? `মূল + ${toBnDigits(selectedAddons.length)}টি অপশন`
-                : `Core + ${selectedAddons.length} Add-On${selectedAddons.length > 1 ? 's' : ''}`}
-            </div>
-            <div className="text-base font-mono-code font-bold text-[#FFC800]">
-              {formatBDT(grandTotalBDT, lang)}
-            </div>
-          </div>
-          <a
-            href="#quotation-summary"
-            className="px-4 py-2 rounded-xl bg-[#FFC800] text-[#09090C] text-xs font-bold inline-flex items-center gap-1.5"
-          >
-            <span>{lang === 'bn' ? 'সামারি দেখুন' : 'Review Quote'}</span>
-            <ArrowDown className="w-3.5 h-3.5" />
-          </a>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </section>
   );
 }
