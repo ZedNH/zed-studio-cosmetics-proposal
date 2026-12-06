@@ -614,15 +614,15 @@ export default function App() {
                           : 'Structured refinement cycles',
                     },
                     {
-                      icon: Headphones,
+                      icon: BookOpen,
                       title:
                         lang === 'bn'
-                          ? 'ডেডিকেটেড সাপোর্ট ম্যানেজার'
-                          : 'Dedicated Support Manager',
+                          ? '২৫ পৃষ্ঠার ভিজ্যুয়াল ব্র্যান্ড বুক'
+                          : '25-Page Visual Brand Book',
                       sub:
                         lang === 'bn'
-                          ? 'একজন নির্দিষ্ট প্রজেক্ট সমন্বয়ক'
-                          : 'Single point of contact throughout',
+                          ? 'প্রিন্ট ও ডিজিটাল মাস্টার গাইডলাইন'
+                          : 'Print & digital brand identity bible',
                     },
                     {
                       icon: FolderCheck,

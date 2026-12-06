@@ -819,6 +819,53 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
               ========================================================= */}
               {tab === 'deliverables' && (
                 <div className="space-y-3">
+                  {/* Direct Core Package Price Editor right inside Core Tab! */}
+                  <div className="rounded-2xl bg-white border border-[#DCD8CE] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+                    <div>
+                      <div className="text-xs font-bold text-[#1A2418]">
+                        Core Package Total Price ({draft.currency})
+                      </div>
+                      <div className="text-[11px] text-[#606A5E]">
+                        Edit core budget directly here or apply quick +/- 1,000 adjustments
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDraft({
+                            ...draft,
+                            basePriceBDT: Math.max(0, draft.basePriceBDT - 1000),
+                          })
+                        }
+                        className="px-2.5 py-1.5 rounded-lg bg-[#F2EFE8] hover:bg-[#E4E0D5] text-xs font-mono-code font-bold cursor-pointer"
+                      >
+                        −1k
+                      </button>
+                      <input
+                        type="number"
+                        step={500}
+                        value={draft.basePriceBDT}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            basePriceBDT: Math.max(0, Number(e.target.value) || 0),
+                          })
+                        }
+                        className="w-28 px-3 py-1.5 rounded-lg border border-[#3C4F29] bg-[#FAF9F6] text-sm font-mono-code font-extrabold text-[#1A2418] text-center"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDraft({ ...draft, basePriceBDT: draft.basePriceBDT + 1000 })
+                        }
+                        className="px-2.5 py-1.5 rounded-lg bg-[#F2EFE8] hover:bg-[#E4E0D5] text-xs font-mono-code font-bold cursor-pointer"
+                      >
+                        +1k
+                      </button>
+                    </div>
+                  </div>
+
                   <div className="flex items-center justify-between">
                     <p className="text-xs text-[#5A6356]">
                       Toggle items on/off, add custom items, or pull Add-ons directly into Core.
@@ -1054,28 +1101,50 @@ export default function AdminPanel({ isOpen, onClose, config, setConfig }) {
                           </div>
                         </div>
 
-                        <div className="grid sm:grid-cols-3 gap-2">
+                        <div className="grid sm:grid-cols-12 gap-2 items-center">
                           <input
                             type="text"
                             value={a.title.en}
                             onChange={(e) =>
                               updateAddon(a.id, { title: { ...a.title, en: e.target.value } })
                             }
-                            className="sm:col-span-2 px-3 py-1.5 rounded-lg border border-[#E0DCD2] bg-[#FAF9F6] text-xs font-semibold"
+                            className="sm:col-span-7 px-3 py-1.5 rounded-lg border border-[#E0DCD2] bg-[#FAF9F6] text-xs font-semibold"
                             placeholder="Add-on Title"
                           />
-                          <input
-                            type="number"
-                            step={500}
-                            value={a.priceBDT}
-                            onChange={(e) =>
-                              updateAddon(a.id, {
-                                priceBDT: Math.max(0, Number(e.target.value) || 0),
-                              })
-                            }
-                            className="px-3 py-1.5 rounded-lg border border-[#E0DCD2] bg-[#FAF9F6] text-xs font-mono-code font-bold"
-                            placeholder="Price"
-                          />
+                          <div className="sm:col-span-5 flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateAddon(a.id, {
+                                  priceBDT: Math.max(0, (a.priceBDT || 0) - 500),
+                                })
+                              }
+                              className="px-2 py-1.5 rounded-lg bg-[#F2EFE8] hover:bg-[#E4E0D5] text-[11px] font-mono-code font-bold cursor-pointer"
+                            >
+                              −
+                            </button>
+                            <input
+                              type="number"
+                              step={500}
+                              value={a.priceBDT}
+                              onChange={(e) =>
+                                updateAddon(a.id, {
+                                  priceBDT: Math.max(0, Number(e.target.value) || 0),
+                                })
+                              }
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-[#3C4F29]/50 bg-[#FAF9F6] text-xs font-mono-code font-bold text-center"
+                              placeholder="Price"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateAddon(a.id, { priceBDT: (a.priceBDT || 0) + 500 })
+                              }
+                              className="px-2 py-1.5 rounded-lg bg-[#F2EFE8] hover:bg-[#E4E0D5] text-[11px] font-mono-code font-bold cursor-pointer"
+                            >
+                              +
+                            </button>
+                          </div>
                         </div>
                         <input
                           type="text"

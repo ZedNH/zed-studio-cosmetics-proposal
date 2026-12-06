@@ -26,7 +26,7 @@ const TXT = {
     termsList: [
       'Delivery time: {w} weeks from kickoff and first payment.',
       '{s} strategy sessions and {r} rounds of revision included.',
-      'Dedicated support manager assigned throughout the project.',
+      '25-Page Visual Brand Book & Printing Materials Guide included.',
       'Master files backed up & supported for {f} year(s) post-handover.',
       'All amounts in {c}. Valid for {v} days from date of issue.',
     ],
@@ -62,7 +62,7 @@ const TXT = {
     termsList: [
       'ডেলিভারি সময়: কাজ শুরু ও প্রথম পেমেন্ট প্রাপ্তির পর {w} সপ্তাহ।',
       'মূল প্যাকেজে {s}টি স্ট্র্যাটেজি সেশন ও {r}টি রিভিশন রাউন্ড অন্তর্ভুক্ত।',
-      'পুরো প্রজেক্টের জন্য একজন ডেডিকেটেড সাপোর্ট ম্যানেজার থাকবেন।',
+      '২৫ পৃষ্ঠার ভিজ্যুয়াল ব্র্যান্ড বুক ও প্রিন্টিং গাইডলাইন অন্তর্ভুক্ত।',
       'হস্তান্তরের পর {f} বছর মাস্টার ব্র্যান্ড ফাইল ব্যাকআপ ও সাপোর্ট দেওয়া হবে।',
       'কোটেশনের মেয়াদ {v} দিন।',
     ],

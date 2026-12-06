@@ -4,7 +4,7 @@ import {
   OPTIONAL_ADDONS,
 } from '../data/proposalData';
 
-const STORAGE_KEY = 'zed_studio_proposal_config_v4';
+const STORAGE_KEY = 'zed_studio_proposal_config_v5';
 const PROFILES_KEY = 'zed_studio_saved_client_profiles_v1';
 
 export const THEME_PRESETS = {
